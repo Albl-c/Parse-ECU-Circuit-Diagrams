@@ -22,9 +22,9 @@ from typing import Any
 
 import requests
 
-# 加载 .env 配置文件（与 test/config/settings.py 一致）
+# 加载 .env 配置文件（wiring_extract/config/qwen.env）
 from dotenv import load_dotenv
-_ENV_FILE = Path(__file__).resolve().parents[3] / "test" / "config" / ".env"
+_ENV_FILE = Path(__file__).resolve().parents[3] / "config" / "qwen.env"
 if _ENV_FILE.exists():
     load_dotenv(_ENV_FILE)
 
