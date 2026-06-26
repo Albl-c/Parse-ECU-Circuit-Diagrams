@@ -11,11 +11,16 @@ Redis，单凭这两项就跑会在默认套件里触发 900s 真实抽取并失
 """
 import os
 import time
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
 
-GT_PDF = "/home/chenxinyu/cl/core/pdf/gt/1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3.pdf"
+GT_PDF = str(
+    Path(__file__).resolve().parents[3]
+    / "data" / "inputs" / "pdf" / "gt"
+    / "1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3.pdf"
+)
 
 
 def _redis_alive() -> bool:

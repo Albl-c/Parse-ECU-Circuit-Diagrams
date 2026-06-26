@@ -36,7 +36,7 @@
     from core.run import extract_pdf
     out_json = extract_pdf(
         pdf_path="/some/where/Foo.pdf",                # 输入 PDF
-        out_dir="/home/chenxinyu/cl/core/out/uploads",  # 输出目录
+        out_dir="/home/chenxinyu/cl/wiring_extract/data/outputs/out/uploads",  # 输出目录
     )
     # 返回值 out_json 是写好的 JSON 文件绝对路径
 
@@ -76,11 +76,11 @@ from core.pipeline.controller import run_pipeline
 
 
 # ----------------------- 路径约定 -----------------------
-REPO_ROOT = Path(__file__).resolve().parent          # core/
-DEFAULT_PDF_DIR = REPO_ROOT / "pdf" / "gt"
-DEFAULT_PNG_DIR = REPO_ROOT / "pdf" / "png"
-DEFAULT_OUT_ROOT = REPO_ROOT / "out"
-DEFAULT_UPLOAD_PDF_ROOT = REPO_ROOT / "pdf" / "uploads"   # 每次上传一个 <idx>_<ts>/
+PKG_ROOT = Path(__file__).resolve().parents[1]       # wiring_extract/
+DEFAULT_PDF_DIR = PKG_ROOT / "data" / "inputs" / "pdf" / "gt"
+DEFAULT_PNG_DIR = PKG_ROOT / "data" / "inputs" / "pdf" / "png"
+DEFAULT_OUT_ROOT = PKG_ROOT / "data" / "outputs" / "out"
+DEFAULT_UPLOAD_PDF_ROOT = PKG_ROOT / "data" / "inputs" / "pdf" / "uploads"   # 每次上传一个 <idx>_<ts>/
 DEFAULT_UPLOAD_OUT_ROOT = DEFAULT_OUT_ROOT / "uploads"    # 同名 <idx>_<ts>/ 装产物
 RENDER_ZOOM = 3.0  # pipeline 默认 PNG 渲染倍率
 

@@ -20,8 +20,8 @@ from core.pipeline.eval.compare_to_truth import compare
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT_ROOT = REPO_ROOT / "core" / "out"
-DEFAULT_GT = REPO_ROOT / "core" / "pdf" / "gt"
+DEFAULT_OUT_ROOT = REPO_ROOT / "data" / "outputs" / "out"
+DEFAULT_GT = REPO_ROOT / "data" / "inputs" / "pdf" / "gt"
 DEFAULT_BASELINE = REPO_ROOT / "core" / "confidence" / "baseline.json"
 
 log = logging.getLogger("confidence.aggregate")

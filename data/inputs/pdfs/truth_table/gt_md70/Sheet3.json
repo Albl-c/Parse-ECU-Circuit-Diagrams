@@ -1,0 +1,174 @@
+{
+  "image": "",
+  "sheet": "Sheet3",
+  "rows": [
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Step motor control",
+      "Device_Type": "Rotary valve (12V/3W)",
+      "Connector": "X307_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Step motor control",
+      "Device_Type": "Rotary valve (12V/3W)",
+      "Connector": "X307_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Step motor control",
+      "Device_Type": "Rotary valve (12V/3W)",
+      "Connector": "X307_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Step motor control",
+      "Device_Type": "Rotary valve (12V/3W)",
+      "Connector": "X307_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "Top light (TL19) 右边",
+      "Connector": "X304_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "Top light (TL19) 右边",
+      "Connector": "X304_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "Top light (TL19) 左边",
+      "Connector": "X304_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "Top light (TL19) 左边",
+      "Connector": "X304_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "MAF hygiene light (350mA,3W)",
+      "Connector": "X304_7",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Illumination",
+      "Device_Type": "MAF hygiene light (350mA,3W)",
+      "Connector": "X304_8",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Ext. door sensor",
+      "Device_Type": "RC door switch L",
+      "Connector": "X309_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Ext. door sensor",
+      "Device_Type": "RC door switch L",
+      "Connector": "X309_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Ext. door sensor",
+      "Device_Type": "RC door switch R",
+      "Connector": "X309_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Ext. door sensor",
+      "Device_Type": "FC door switch Up",
+      "Connector": "X309_5",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "Ext. door sensor",
+      "Device_Type": "FC door switch Down",
+      "Connector": "X309_6",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "AG fan (optional)",
+      "Device_Type": "Condenser Fan (CF140)",
+      "Connector": "X106_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "AG fan (optional)",
+      "Device_Type": "Condenser Fan (CF140)",
+      "Connector": "X106_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "AG fan (optional)",
+      "Device_Type": "Condenser Fan (CF140)",
+      "Connector": "X106_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "AG fan (optional)",
+      "Device_Type": "Condenser Fan (CF140)",
+      "Connector": "X106_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "compressor",
+      "Device_Type": "compressor",
+      "Connector": "X104",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "RC drain heater (230V, 15W)",
+      "Device_Type": "RC drain heater (230V, 15W)",
+      "Connector": "X108_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "RC drain heater (230V, 15W)",
+      "Device_Type": "RC drain heater (230V, 15W)",
+      "Connector": "X108_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "RC bottom anti-condensation heater (230V, 10W)",
+      "Device_Type": "RC bottom anti-condensation heater (230V, 10W)",
+      "Connector": "X109_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "RC bottom anti-condensation heater (230V, 10W)",
+      "Device_Type": "RC bottom anti-condensation heater (230V, 10W)",
+      "Connector": "X109_2",
+      "Index": ""
+    }
+  ]
+}

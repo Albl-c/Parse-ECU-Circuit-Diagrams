@@ -5,8 +5,8 @@ from core.pipeline.eval.compare_to_truth import compare
 
 
 _PKG_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = _PKG_ROOT / "core" / "out" / "run_20260622_080453_reliab32"
-GT_DIR = _PKG_ROOT / "core" / "pdf" / "gt"
+RUN_DIR = _PKG_ROOT / "data" / "outputs" / "out" / "run_20260622_080453_reliab32"
+GT_DIR = _PKG_ROOT / "data" / "inputs" / "pdf" / "gt"
 
 
 @pytest.mark.skipif(not RUN_DIR.exists(), reason="baseline run not present")

@@ -1,4 +1,6 @@
 """Multi-ECU L0: locate_ecu_frame + _extract_ecu_display_text on MD70 PuMu."""
+from pathlib import Path
+
 import fitz
 import pytest
 
@@ -12,7 +14,11 @@ from core.pipeline.l0_discovery import (
 )
 
 
-MD70_PDF = "/home/chenxinyu/cl/pdfs/MD70 P-fit/1_MD70 P_Fit AdV_Concept.pdf"
+MD70_PDF = str(
+    Path(__file__).resolve().parents[3]
+    / "data" / "inputs" / "pdfs" / "MD70 P-fit"
+    / "1_MD70 P_Fit AdV_Concept.pdf"
+)
 
 
 @pytest.fixture(scope="module")

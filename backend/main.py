@@ -19,9 +19,9 @@ from backend.storage import JobStore
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_UPLOAD_ROOT = REPO_ROOT / "core" / "pdf" / "uploads"
-DEFAULT_OUT_ROOT = REPO_ROOT / "core" / "out" / "uploads"
-DEFAULT_PNG_DIR = REPO_ROOT / "core" / "pdf" / "png"
+DEFAULT_UPLOAD_ROOT = REPO_ROOT / "data" / "inputs" / "pdf" / "uploads"
+DEFAULT_OUT_ROOT = REPO_ROOT / "data" / "outputs" / "out" / "uploads"
+DEFAULT_PNG_DIR = REPO_ROOT / "data" / "inputs" / "pdf" / "png"
 
 
 def _client_factory(settings):
