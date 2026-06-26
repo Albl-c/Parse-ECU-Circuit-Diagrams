@@ -7,7 +7,7 @@ Claude Code CLI（以及其他使用 `anthropic` Python SDK 的应用）通过�
 ```
 ANTHROPIC_BASE_URL=http://10.183.155.11:4001
 ANTHROPIC_MODEL=qwen3.6-plus
-ANTHROPIC_AUTH_TOKEN=sk-X8aaw7hiZkeHYjdTWQXtTw
+ANTHROPIC_AUTH_TOKEN=<YOUR_TOKEN_HERE>
 ```
 
 litellm proxy 将 Anthropic API 格式的请求转发给 Qwen3.6-plus 后端，但**返回的响应格式与 Anthropic SDK 期望的 schema 存在不兼容**。
@@ -145,7 +145,7 @@ model_list:
 # 方案 C1：修改环境变量，让 Claude Code 使用 OpenAI 格式
 # 这需要将 litellm 切换到 OpenAI 兼容模式
 export OPENAI_BASE_URL=http://10.183.155.11:4001/v1
-export OPENAI_API_KEY=sk-X8aaw7hiZkeHYjdTWQXtTw
+export OPENAI_API_KEY=<YOUR_TOKEN_HERE>
 ```
 
 但 **Claude Code CLI 本身只支持 Anthropic 格式**，不能直接切 OpenAI 格式。此方案仅适用于项目代码（如 dcu_wiring_extract）。

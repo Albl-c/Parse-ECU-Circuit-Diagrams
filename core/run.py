@@ -36,7 +36,7 @@
     from core.run import extract_pdf
     out_json = extract_pdf(
         pdf_path="/some/where/Foo.pdf",                # 输入 PDF
-        out_dir="/home/chenxinyu/cl/wiring_extract/data/outputs/out/uploads",  # 输出目录
+        out_dir=str(PKG_ROOT / "data" / "outputs" / "out" / "uploads"),  # 输出目录
     )
     # 返回值 out_json 是写好的 JSON 文件绝对路径
 
