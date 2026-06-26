@@ -1,0 +1,33 @@
+name: v11.1
+date: '2026-05-26'
+base: v11
+author: chenxinyu
+notes: |
+  v11 把 pin 1 的空间锚点定在"图中物理印出来的 `1` 字符"——但 `1` 字符在某些图
+  上很小、被线条遮挡或干脆没标，模型只能猜，错得很。
+
+  v11.1 改用更稳的物理锚点：连接器自身的 `X???` 标签。规则改成：
+    - 同一连接器内，**离 `X???` 标签最远的那一端 = pin 1**
+    - pin 编号沿**朝 `X???` 标签方向**逐 pin 递增
+    - 离标签最近的那个 pin 编号最大
+
+  本版只动 "Pin 编号基准定位规则" 段（含 4 步流程）以及 `connector` 字段说明、
+  排除规则末条、自检反例段（都同步引用新锚点）；其他段（密集相邻设备处理、
+  任务说明字段定义、排序、输出格式示例）保持不变。
+changes:
+  - 替换 pin 编号空间锚点：从"图中物理 `1` 字符"→"连接器 `X???` 标签自身位置"
+  - 新方向定义：远离 `X???` 标签端 = pin 1；朝标签方向递增（与 v11 的"远离标签方向递增"完全相反）
+  - 4 步流程同步重写：第一步找 `X???` 标签、第二步确认"远端 = pin 1, 近端 = 最大"
+  - connector 字段说明、排除规则末条、输出后自检段都同步引用新锚点
+  - 删除"跨连接器一致性参照（看不到 `1` 时参照同图其他连接器方向）"——新锚点本身就是连接器自带标签，不再依赖跨连接器参照
+output_schema:
+  ecu_type: ECU_Type
+  interface: Interface
+  device_type: Device_Type
+  connector: Connector
+  index: Index
+normalize:
+  trim: true
+  collapse_ws: true
+  strip_parens: false
+  case_insensitive: true

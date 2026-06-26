@@ -1,0 +1,17 @@
+{
+  "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/compatible-mode/v1/images/generations",
+  "model": "qwen-image-2.0-pro",
+  "prompt": "a single red apple on a wooden table, photorealistic, studio lighting",
+  "http_status": 404,
+  "elapsed_seconds": 4.5386834144592285,
+  "response_headers": {
+    "date": "Thu, 28 May 2026 03:05:18 GMT",
+    "server": "istio-envoy",
+    "x-request-id": "f52c9df8-4be5-4992-93d5-e488aff4e46d",
+    "keep-alive": "timeout=180",
+    "connection": "keep-alive",
+    "content-length": "0"
+  },
+  "response_body_raw": "",
+  "response_body_json": null
+}

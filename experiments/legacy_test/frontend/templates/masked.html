@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>遮挡实验 · Masked</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 16px; color: #222; background: #fafafa; }
+    h1 { font-size: 18px; margin: 0 0 6px 0; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .topbar .hint { font-size: 12px; color: #666; }
+    .topbar button { padding: 4px 10px; cursor: pointer; }
+    .empty { color: #888; padding: 40px; text-align: center; }
+    .card { background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; }
+    .card-title { font-weight: 600; font-size: 14px; word-break: break-all; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eef2f7; color: #333; font-family: ui-monospace, monospace; }
+    .badge.ok { background: #e7f5e7; color: #1f6b1f; }
+    .badge.fail { background: #fde7e7; color: #8a1f1f; }
+    .badge.warn { background: #fff3cd; color: #856404; }
+
+    .img-wrap { margin-bottom: 14px; }
+    .img-wrap img {
+      max-width: 100%; max-height: 520px; object-fit: contain;
+      border: 1px solid #ddd; border-radius: 4px; background: #f8f9fa;
+      cursor: zoom-in; display: block;
+    }
+    .tables-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1024px) { .tables-row { grid-template-columns: 1fr; } }
+    .tbl-wrap { min-width: 0; }
+    .tbl-wrap h4 { margin: 0 0 6px 0; font-size: 13px; color: #444; font-weight: 700; letter-spacing: .5px; }
+    table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    th, td { border: 1px solid #e0e0e0; padding: 4px 8px; text-align: left; vertical-align: top; word-break: break-word; }
+    th { background: #f3f4f6; font-weight: 600; }
+    tr.match td { background: #d4edda; }   /* 整行字段全等（忽略 *N 差异）*/
+    .scroll-x { overflow-x: auto; }
+    details.reasoning, details.raw {
+      margin-top: 12px; border: 1px solid #e3e3e3; border-radius: 4px; background: #fff;
+    }
+    details > summary { cursor: pointer; padding: 8px 12px; font-size: 12px; color: #555; background: #f7f7f7; user-select: none; }
+    details[open] > summary { border-bottom: 1px solid #e3e3e3; }
+    details pre {
+      margin: 0; padding: 10px 12px; background: #fdfdfd;
+      font-size: 12px; line-height: 1.55; max-height: 480px; overflow: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .err { color: #8a1f1f; font-size: 12px; padding: 6px 0; }
+
+    /* lightbox 放大 */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9);
+      display: flex; align-items: center; justify-content: center; z-index: 999;
+      cursor: zoom-out; }
+    .lightbox img { max-width: 96vw; max-height: 96vh; }
+    .lightbox[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>遮挡实验结果 · Masked</h1>
+    <span class="badge">backend: {{ backend_label|default('Qwen') }}</span>
+    <a href="{{ other_page_url|default('/masked_claude') }}" class="hint">{{ other_page_text|default('切到 Claude 视图') }}</a>
+    <span class="hint">
+      图源 <code>pdf_processor/cropped_image/image_masked/</code> ·
+      跑测 <code>pdf_processor/cropped_image/test_recognize.py --masked &lt;name&gt; --prompt &lt;v&gt;</code>
+    </span>
+    <button id="refresh-btn">刷新</button>
+    <span id="count" style="color:#888;font-size:12px"></span>
+  </div>
+  <div id="root"><div class="empty">加载中…</div></div>
+
+  <div class="lightbox" id="lb" hidden><img id="lb-img" alt=""/></div>
+
+  <script>
+    const API_MASKED_URL = "{{ api_masked_url|default('/api/masked') }}";
+    const $ = (id) => document.getElementById(id);
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function pill(label, cls = "") {
+      return `<span class="badge ${cls}">${esc(label)}</span>`;
+    }
+
+    // 列固定：ECU_Type / Interface / Device_Type / Connector / Index
+    const COLS = ["ECU_Type", "Interface", "Device_Type", "Connector", "Index"];
+    // pred 行小写键，gt 行大写键 —— 用统一映射拿值
+    function cellOf(row, col, fromGT) {
+      if (!row) return "";
+      if (fromGT) return row[col] != null ? row[col] : "";
+      const k = col.toLowerCase();
+      return row[k] != null ? row[k] : "";
+    }
+    // 单元格归一化：去掉 *N 段（"Illumination *4"→"Illumination"）, 压空白, 小写
+    function normCell(v) {
+      return String(v == null ? "" : v)
+        .replace(/\*\s*\d+/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+    function rowFingerprint(row, fromGT) {
+      return COLS.map(c => normCell(cellOf(row, c, fromGT))).join("|");
+    }
+    function buildFpSet(rows, fromGT) {
+      const s = new Set();
+      (rows || []).forEach(r => s.add(rowFingerprint(r, fromGT)));
+      return s;
+    }
+    function renderPlainTable(rows, fromGT, otherFps) {
+      const headHtml = `<thead><tr>${COLS.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>`;
+      const bodyHtml = (rows || []).map(r => {
+        const cls = otherFps && otherFps.has(rowFingerprint(r, fromGT)) ? ' class="match"' : "";
+        return `<tr${cls}>${COLS.map(c => `<td>${esc(cellOf(r, c, fromGT))}</td>`).join("")}</tr>`;
+      }).join("");
+      return `<div class="scroll-x"><table>${headHtml}<tbody>${bodyHtml}</tbody></table></div>`;
+    }
+
+    function renderCard(it) {
+      const r = it.result;
+      const reasoning = r && (r.reasoning || (r.parsed_data && r.parsed_data.reasoning) || "");
+      const parsed = r && r.parsed_data;
+      const predRows = (parsed && Array.isArray(parsed.interfaces)) ? parsed.interfaces : [];
+      const gtRows = (it.gt && Array.isArray(it.gt.rows)) ? it.gt.rows : [];
+
+      const head_badges = [];
+      if (r && r.prompt_version) head_badges.push(pill(`prompt: ${r.prompt_version}`));
+      if (r && r.model) head_badges.push(pill(`model: ${r.model}`));
+      if (r && typeof r.elapsed_seconds === "number") head_badges.push(pill(`${r.elapsed_seconds.toFixed(1)}s`));
+      if (r && r.ran_at) head_badges.push(pill(r.ran_at));
+      if (r) {
+        head_badges.push(pill(`api: ${r.api_success}`, r.api_success ? "ok" : "fail"));
+        if (typeof r.overall_success === "boolean")
+          head_badges.push(pill(`overall: ${r.overall_success}`, r.overall_success ? "ok" : "fail"));
+      } else {
+        head_badges.push(pill("未跑识别", "warn"));
+      }
+
+      let body_tables;
+      if (!r) {
+        body_tables = `<div class="empty">还没有 sidecar。跑：<code>python pdf_processor/cropped_image/test_recognize.py "${esc(it.name)}.png" --masked --prompt v13</code></div>`;
+      } else if (r._parse_error) {
+        body_tables = `<div class="err">.result.json 解析失败: ${esc(r._parse_error)}</div>`;
+      } else {
+        const predFps = buildFpSet(predRows, false);
+        const gtFps = buildFpSet(gtRows, true);
+        const matchedPred = predRows.filter(r => gtFps.has(rowFingerprint(r, false))).length;
+        const matchedGt = gtRows.filter(r => predFps.has(rowFingerprint(r, true))).length;
+        const gt_meta = it.gt
+          ? pill(`sheet ${it.sheet_id || "?"} · ${gtRows.length} 行 · 命中 ${matchedGt}`, matchedGt ? "ok" : "")
+          : pill(`无 GT（sheet_id=${it.sheet_id || "?"}）`, "warn");
+        const cnt = pill(`${predRows.length} 行 · 命中 ${matchedPred}`, matchedPred ? "ok" : "");
+        body_tables = `
+          <div class="tables-row">
+            <div class="tbl-wrap">
+              <h4>PREDICTED ${cnt}</h4>
+              ${renderPlainTable(predRows, false, gtFps)}
+            </div>
+            <div class="tbl-wrap">
+              <h4>GROUND TRUTH ${gt_meta}</h4>
+              ${renderPlainTable(gtRows, true, predFps)}
+            </div>
+          </div>`;
+      }
+
+      const reasoningBlock = reasoning
+        ? `<details class="reasoning"><summary>模型思考过程（${reasoning.length} 字符，点击展开）</summary><pre>${esc(reasoning)}</pre></details>`
+        : `<div class="hint" style="margin-top:10px;color:#888;font-size:12px">无 reasoning</div>`;
+      const rawBlock = (r && r.raw_response)
+        ? `<details class="raw"><summary>原始 raw_response（${r.raw_response.length} 字符）</summary><pre>${esc(r.raw_response)}</pre></details>`
+        : "";
+
+      return `
+        <div class="card">
+          <div class="card-hdr">
+            <div class="card-title">${esc(it.name)}.png</div>
+            <div class="badges">${head_badges.join("")}</div>
+          </div>
+          <div class="img-wrap">
+            <img src="${esc(it.image_url)}" alt="${esc(it.name)}" data-lb="1"/>
+            <div class="hint" style="font-size:11px;color:#666;margin-top:4px">点击图片放大</div>
+          </div>
+          ${body_tables}
+          ${reasoningBlock}
+          ${rawBlock}
+        </div>`;
+    }
+
+    function attachLightbox(root) {
+      root.querySelectorAll("img[data-lb='1']").forEach(img => {
+        img.addEventListener("click", () => {
+          $("lb-img").src = img.src;
+          $("lb").hidden = false;
+        });
+      });
+    }
+
+    async function load() {
+      const root = $("root");
+      root.innerHTML = '<div class="empty">加载中…</div>';
+      try {
+        const r = await fetch(API_MASKED_URL);
+        const items = await r.json();
+        $("count").textContent = `共 ${items.length} 张遮挡图`;
+        if (!items.length) {
+          root.innerHTML = '<div class="empty">pdf_processor/cropped_image/image_masked/ 下没有 .png</div>';
+          return;
+        }
+        root.innerHTML = items.map(renderCard).join("");
+        attachLightbox(root);
+      } catch (e) {
+        root.innerHTML = `<div class="err">加载失败：${esc(e.message)}</div>`;
+      }
+    }
+    $("refresh-btn").addEventListener("click", load);
+    $("lb").addEventListener("click", () => { $("lb").hidden = true; });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") $("lb").hidden = true; });
+    load();
+  </script>
+</body>
+</html>

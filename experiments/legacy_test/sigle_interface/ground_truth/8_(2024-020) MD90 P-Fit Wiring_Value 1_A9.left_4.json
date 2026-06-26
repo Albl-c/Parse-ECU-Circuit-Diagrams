@@ -1,0 +1,26 @@
+{
+  "interfaces": [
+    {
+      "ecu_type": "",
+      "interface": "Illumination",
+      "device_type": "RC top light primary light (TL17, 700mA, 6W)",
+      "connector": "X304_5_6",
+      "index": ""
+    },
+    {
+      "ecu_type": "",
+      "interface": "Illumination",
+      "device_type": "Hygiene icon light (350mA, 1W)",
+      "connector": "X304_7",
+      "index": ""
+    },
+    {
+      "ecu_type": "",
+      "interface": "Illumination",
+      "device_type": "RC top light secondary light (350mA, 2W)",
+      "connector": "X304_8",
+      "index": ""
+    }
+  ],
+  "notes": ""
+}

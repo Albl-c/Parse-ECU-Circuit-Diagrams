@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>单接口追线实验 · sigle_interface</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 16px; color: #222; background: #fafafa; }
+    h1 { font-size: 18px; margin: 0 0 12px 0; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .topbar button { padding: 4px 10px; cursor: pointer; }
+    .empty { color: #888; padding: 20px; text-align: center; }
+    .card { background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; }
+    .card-title { font-weight: 600; font-size: 14px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eef2f7; color: #333; }
+    .badge.ok { background: #e7f5e7; color: #1f6b1f; }
+    .badge.fail { background: #fde7e7; color: #8a1f1f; }
+    .badge.warn { background: #fff4d6; color: #8a5a00; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .col { flex: 1 1 380px; min-width: 320px; }
+    .col h3 { font-size: 13px; margin: 4px 0 6px 0; color: #555; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+    th, td { border: 1px solid #e3e3e3; padding: 4px 8px; text-align: left; vertical-align: top; word-break: break-word; }
+    th { background: #f4f6f9; font-weight: 600; }
+    td.conn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+    .cell-match { background: #ecf8ec; }
+    .cell-miss { background: #fdecec; }
+    .img-wrap { margin-top: 10px; }
+    .img-wrap img { max-width: 100%; border: 1px solid #ddd; border-radius: 4px; cursor: zoom-in; }
+    details.reasoning { margin-top: 10px; }
+    details.reasoning > summary { cursor: pointer; font-size: 12px; color: #555; padding: 4px 0; }
+    details.reasoning pre { background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; padding: 8px 10px; max-height: 480px; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .notes { font-size: 12px; color: #666; margin-top: 6px; }
+    .err { color: #8a1f1f; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>单接口追线实验</h1>
+    <button id="refresh-btn">刷新</button>
+    <span id="count" style="color:#888;font-size:12px"></span>
+  </div>
+  <div id="root"><div class="empty">加载中...</div></div>
+
+  <script>
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const root = $("#root");
+    const countEl = $("#count");
+
+    function fmtBadge(label, cls = "") {
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // 把 GT 和模型输出 join 起来：对齐 key = device_type
+    function joinByDevice(predicted, truth) {
+      const pred = predicted || [];
+      const gt = truth || [];
+      const out = [];
+      const gtMap = new Map();
+      gt.forEach((g, i) => gtMap.set(g.device_type, { ...g, _gt_idx: i, _used: false }));
+
+      pred.forEach(p => {
+        const g = gtMap.get(p.device_type);
+        if (g) {
+          g._used = true;
+          out.push({ device: p.device_type, pred_conn: p.connector, gt_conn: g.connector, status: p.connector === g.connector ? "match" : "miss" });
+        } else {
+          out.push({ device: p.device_type, pred_conn: p.connector, gt_conn: null, status: "extra" });
+        }
+      });
+      gt.forEach(g => {
+        if (!gtMap.get(g.device_type)._used) {
+          out.push({ device: g.device_type, pred_conn: null, gt_conn: g.connector, status: "missed" });
+        }
+      });
+      return out;
+    }
+
+    function renderTable(rows) {
+      if (!rows.length) return '<div class="empty">无数据</div>';
+      const trs = rows.map(r => {
+        const predCellClass = r.status === "match" ? "cell-match" : (r.status === "missed" ? "cell-miss" : (r.status === "extra" ? "cell-miss" : "cell-miss"));
+        const gtCellClass = r.status === "match" ? "cell-match" : "";
+        return `<tr>
+          <td>${escapeHtml(r.device)}</td>
+          <td class="conn ${predCellClass}">${escapeHtml(r.pred_conn) || '<span style="color:#aaa">—</span>'}</td>
+          <td class="conn ${gtCellClass}">${escapeHtml(r.gt_conn) || '<span style="color:#aaa">—</span>'}</td>
+        </tr>`;
+      }).join("");
+      return `<table>
+        <thead><tr><th>device_type</th><th>模型 connector</th><th>正确 connector</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>`;
+    }
+
+    function renderRawList(records, title) {
+      if (!records || !records.length) return `<h3>${title}</h3><div class="empty">无</div>`;
+      const trs = records.map(r => `<tr>
+        <td>${escapeHtml(r.interface)}</td>
+        <td>${escapeHtml(r.device_type)}</td>
+        <td class="conn">${escapeHtml(r.connector)}</td>
+      </tr>`).join("");
+      return `<h3>${title}</h3><table>
+        <thead><tr><th>interface</th><th>device_type</th><th>connector</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>`;
+    }
+
+    function renderCard(it) {
+      const pred = (it.parsed_data || {}).interfaces || [];
+      const predNotes = (it.parsed_data || {}).notes || "";
+      const gt = (it.ground_truth || {}).interfaces || null;
+      const ok = it.overall_success;
+
+      const head = `
+        <div class="card-hdr">
+          <div class="card-title">${escapeHtml(it.image || it.sidecar_name)} · ${escapeHtml(it.side)}_${escapeHtml(it.n)} · ${escapeHtml(it.interface_name || "")}</div>
+          <div class="badges">
+            ${fmtBadge(it.image_source || "raw")}
+            ${fmtBadge(it.prompt_version || "")}
+            ${fmtBadge((it.elapsed_seconds || 0).toFixed ? it.elapsed_seconds.toFixed(1) + "s" : (it.elapsed_seconds || "?"))}
+            ${ok ? fmtBadge("成功", "ok") : fmtBadge("失败", "fail")}
+            ${gt ? fmtBadge("有 GT", "ok") : fmtBadge("无 GT", "warn")}
+          </div>
+        </div>`;
+
+      let body;
+      if (gt) {
+        const joined = joinByDevice(pred, gt.interfaces || []);
+        body = `
+          <div class="row">
+            <div class="col">
+              <h3>对照（按 device_type 配对，绿色=完全一致）</h3>
+              ${renderTable(joined)}
+              ${predNotes ? `<div class="notes"><b>模型 notes：</b>${escapeHtml(predNotes)}</div>` : ""}
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="col">${renderRawList(pred, "模型原始输出")}</div>
+            <div class="col">${renderRawList(gt.interfaces, "正确答案")}</div>
+          </div>`;
+      } else {
+        body = `
+          <div class="row">
+            <div class="col">${renderRawList(pred, "模型原始输出")}</div>
+            <div class="col"><h3>正确答案</h3><div class="empty">未提供 GT (sigle_interface/ground_truth/${escapeHtml(it.sidecar_name.replace('.result.json', '.json'))})</div></div>
+          </div>
+          ${predNotes ? `<div class="notes"><b>模型 notes：</b>${escapeHtml(predNotes)}</div>` : ""}`;
+      }
+
+      const errBlock = it.api_error ? `<div class="err">API error: ${escapeHtml(it.api_error)}</div>` : "";
+      const valBlock = it.validation_error ? `<div class="err">validation: ${escapeHtml(it.validation_error)}</div>` : "";
+
+      const img = it.image_url ? `<div class="img-wrap"><img src="${escapeHtml(it.image_url)}" alt="image" onclick="window.open(this.src)"></div>` : "";
+
+      const reasoning = it.reasoning
+        ? `<details class="reasoning"><summary>模型思考过程（${it.reasoning.length} 字符，点击展开）</summary><pre>${escapeHtml(it.reasoning)}</pre></details>`
+        : `<div class="notes">无 reasoning</div>`;
+
+      return `<div class="card">
+        ${head}
+        ${errBlock}${valBlock}
+        ${body}
+        ${img}
+        ${reasoning}
+      </div>`;
+    }
+
+    async function load() {
+      root.innerHTML = '<div class="empty">加载中...</div>';
+      try {
+        const r = await fetch("/api/sigle");
+        const items = await r.json();
+        countEl.textContent = `共 ${items.length} 条`;
+        if (!items.length) {
+          root.innerHTML = '<div class="empty">sigle_interface/output/ 下还没有 sidecar。先跑一次 python sigle_interface/run.py ...</div>';
+          return;
+        }
+        root.innerHTML = items.map(renderCard).join("");
+      } catch (e) {
+        root.innerHTML = `<div class="err">加载失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    $("#refresh-btn").addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>

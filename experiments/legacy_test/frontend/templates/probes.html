@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>能力探针结果 · capability_probing</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 16px; color: #222; background: #fafafa; }
+    h1 { font-size: 18px; margin: 0 0 12px 0; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .topbar button { padding: 4px 10px; cursor: pointer; }
+    .topbar label { font-size: 12px; color: #555; }
+    .empty { color: #888; padding: 20px; text-align: center; }
+    .card { background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; }
+    .card-title { font-weight: 600; font-size: 14px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eef2f7; color: #333; }
+    .badge.ok { background: #e7f5e7; color: #1f6b1f; }
+    .badge.fail { background: #fde7e7; color: #8a1f1f; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .col-img { flex: 0 0 320px; }
+    .col-img img { max-width: 320px; max-height: 480px; border: 1px solid #ddd; border-radius: 4px; cursor: zoom-in; }
+    .col-ans { flex: 1 1 480px; min-width: 320px; }
+    .response { background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    details.reasoning { margin-top: 10px; }
+    details.reasoning > summary { cursor: pointer; font-size: 12px; color: #555; padding: 4px 0; }
+    details.reasoning pre { background: #fafafa; border: 1px solid #e3e3e3; border-radius: 4px; padding: 8px 10px; max-height: 480px; overflow: auto; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    details.prompt-box { margin-top: 10px; }
+    details.prompt-box > summary { cursor: pointer; font-size: 12px; color: #555; padding: 4px 0; }
+    details.prompt-box pre { background: #fffbe6; border: 1px solid #f1e5a0; border-radius: 4px; padding: 8px 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .err { color: #8a1f1f; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>能力探针结果 · X304 pin count</h1>
+    <button id="refresh-btn">刷新</button>
+    <label><input type="checkbox" id="only-latest" checked> 每张图只看最新一次</label>
+    <span id="count" style="color:#888;font-size:12px"></span>
+  </div>
+  <div id="root"><div class="empty">加载中...</div></div>
+
+  <script>
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const root = $("#root");
+    const countEl = $("#count");
+    const onlyLatest = $("#only-latest");
+
+    function escapeHtml(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function fmtBadge(label, cls = "") {
+      return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function fmtRunId(run_id) {
+      // 20260527_064028 -> 2026-05-27 06:40:28
+      if (!run_id || run_id.length < 15) return run_id || "";
+      return `${run_id.slice(0,4)}-${run_id.slice(4,6)}-${run_id.slice(6,8)} ${run_id.slice(9,11)}:${run_id.slice(11,13)}:${run_id.slice(13,15)}`;
+    }
+
+    function renderCard(it) {
+      const ok = it.api_success;
+      const head = `
+        <div class="card-hdr">
+          <div class="card-title">${escapeHtml(it.image || it.file_name)} · ${escapeHtml(it.connector)}</div>
+          <div class="badges">
+            ${fmtBadge(fmtRunId(it.run_id))}
+            ${ok ? fmtBadge("API 成功", "ok") : fmtBadge("API 失败", "fail")}
+            ${it.reasoning_text ? fmtBadge(`reasoning ${it.reasoning_text.length} 字`) : ""}
+          </div>
+        </div>`;
+
+      const errBlock = it.api_error
+        ? `<div class="err">API error: ${escapeHtml(it.api_error)}</div>`
+        : "";
+
+      const img = it.image_url
+        ? `<div class="col-img"><img src="${escapeHtml(it.image_url)}" alt="image" onclick="window.open(this.src)"></div>`
+        : "";
+
+      const ans = `
+        <div class="col-ans">
+          <div class="response">${escapeHtml(it.response_text || "[空响应]")}</div>
+          ${it.reasoning_text
+            ? `<details class="reasoning"><summary>模型思考过程（${it.reasoning_text.length} 字符，点击展开）</summary><pre>${escapeHtml(it.reasoning_text)}</pre></details>`
+            : `<div style="margin-top:10px;color:#888;font-size:12px">无 reasoning</div>`}
+          ${it.prompt
+            ? `<details class="prompt-box"><summary>本次使用的 prompt（${it.prompt.length} 字符）</summary><pre>${escapeHtml(it.prompt)}</pre></details>`
+            : ""}
+        </div>`;
+
+      return `<div class="card">
+        ${head}
+        ${errBlock}
+        <div class="row">${img}${ans}</div>
+      </div>`;
+    }
+
+    function applyFilter(items) {
+      if (!onlyLatest.checked) return items;
+      // 按图分组，每张图保留 run_id 最大（最新）的一条
+      const map = new Map();
+      items.forEach(it => {
+        const key = it.image || it.file_name;
+        const prev = map.get(key);
+        if (!prev || (it.run_id || "") > (prev.run_id || "")) map.set(key, it);
+      });
+      return Array.from(map.values()).sort((a, b) =>
+        (b.run_id || "").localeCompare(a.run_id || "")
+      );
+    }
+
+    let cache = [];
+    function render() {
+      const items = applyFilter(cache);
+      countEl.textContent = `共 ${items.length} 条（原始 ${cache.length} 条）`;
+      if (!items.length) {
+        root.innerHTML = '<div class="empty">capability_probing/results/ 下没有 x304_pin_count.*.json。</div>';
+        return;
+      }
+      root.innerHTML = items.map(renderCard).join("");
+    }
+
+    async function load() {
+      root.innerHTML = '<div class="empty">加载中...</div>';
+      try {
+        const r = await fetch("/api/probes");
+        cache = await r.json();
+        render();
+      } catch (e) {
+        root.innerHTML = `<div class="err">加载失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    $("#refresh-btn").addEventListener("click", load);
+    onlyLatest.addEventListener("change", render);
+    load();
+  </script>
+</body>
+</html>

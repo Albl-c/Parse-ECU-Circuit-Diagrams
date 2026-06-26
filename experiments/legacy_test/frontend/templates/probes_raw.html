@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>X304 原图直送探针 · probes-raw</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; margin: 16px; color: #222; background: #fafafa; }
+    h1 { font-size: 18px; margin: 0 0 4px 0; }
+    .subtitle { font-size: 12px; color: #777; margin-bottom: 12px; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .topbar button { padding: 4px 10px; cursor: pointer; }
+    .topbar label { font-size: 12px; color: #555; }
+    .empty { color: #888; padding: 20px; text-align: center; }
+    .card { background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; }
+    .card-title { font-weight: 600; font-size: 14px; word-break: break-all; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eef2f7; color: #333; font-family: ui-monospace, monospace; }
+    .badge.ok { background: #e7f5e7; color: #1f6b1f; }
+    .badge.fail { background: #fde7e7; color: #8a1f1f; }
+    .badge.bypass { background: #ede0ff; color: #5a2db8; }
+    .badge.size { background: #fff3cd; color: #856404; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .col-img { flex: 0 0 360px; }
+    .col-img img { max-width: 360px; max-height: 520px; border: 1px solid #ddd; border-radius: 4px; background: #f8f9fa; cursor: zoom-in; display: block; }
+    .col-img .img-hint { font-size: 11px; color: #888; margin-top: 4px; }
+    .col-ans { flex: 1 1 520px; min-width: 360px; }
+    .ans-h { font-size: 12px; font-weight: 600; color: #444; margin: 0 0 4px 0; letter-spacing: .3px; }
+    .response { background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    details.reasoning, details.prompt-box { margin-top: 10px; }
+    details.reasoning > summary, details.prompt-box > summary { cursor: pointer; font-size: 12px; color: #555; padding: 6px 10px; background: #f3f4f6; border: 1px solid #e3e3e3; border-radius: 4px; user-select: none; }
+    details[open].reasoning > summary, details[open].prompt-box > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    details.reasoning pre, details.prompt-box pre { background: #fafafa; border: 1px solid #e3e3e3; border-top: none; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; padding: 10px 12px; max-height: 520px; overflow: auto; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    details.prompt-box pre { background: #fffbe6; border-color: #f1e5a0; }
+    .err { color: #8a1f1f; font-size: 12px; padding: 6px 0; }
+
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; z-index: 999; cursor: zoom-out; }
+    .lightbox img { max-width: 96vw; max-height: 96vh; }
+    .lightbox[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>X304 原图直送探针 · probes-raw</h1>
+      <div class="subtitle">
+        数据源 <code>capability_probing/results/x304_raw.*.json</code> ·
+        生成器 <code>python -m capability_probing.probe_x304_raw_input --image &lt;name&gt;.png</code>
+      </div>
+    </div>
+    <button id="refresh-btn">刷新</button>
+    <label><input type="checkbox" id="only-latest" checked> 每张图只看最新一次</label>
+    <span id="count" style="color:#888;font-size:12px"></span>
+  </div>
+  <div id="root"><div class="empty">加载中…</div></div>
+
+  <div class="lightbox" id="lb" hidden><img id="lb-img" alt=""/></div>
+
+  <script>
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const root = $("#root");
+    const countEl = $("#count");
+    const onlyLatest = $("#only-latest");
+
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+    function pill(label, cls = "") {
+      return `<span class="badge ${cls}">${esc(label)}</span>`;
+    }
+    function fmtRunId(run_id) {
+      if (!run_id || run_id.length < 15) return run_id || "";
+      return `${run_id.slice(0,4)}-${run_id.slice(4,6)}-${run_id.slice(6,8)} ${run_id.slice(9,11)}:${run_id.slice(11,13)}:${run_id.slice(13,15)}`;
+    }
+    function fmtMP(px) {
+      if (!px || typeof px !== "number") return "?";
+      return (px / 1_000_000).toFixed(2) + "MP";
+    }
+
+    function renderCard(it) {
+      const ok = it.api_success;
+      const sz = it.image_size || {};
+      const bp = it.bypass || {};
+      const sizeBadge = sz.width
+        ? pill(`${sz.width}×${sz.height} = ${fmtMP(sz.pixels)} · ${sz.file_kb || "?"}KB`, "size")
+        : "";
+      const bypassBadge =
+        (bp.client_optimize === false
+          ? pill(`client_opt=off`, "bypass")
+          : pill(`client_opt=on`, "")) +
+        (bp.max_pixels_used && bp.max_pixels_original
+          ? pill(`MAX_PIXELS ${fmtMP(bp.max_pixels_original)} → ${fmtMP(bp.max_pixels_used)}`, "bypass")
+          : "");
+
+      const head = `
+        <div class="card-hdr">
+          <div class="card-title">${esc(it.image || it.file_name)} · ${esc(it.connector)}</div>
+          <div class="badges">
+            ${pill(fmtRunId(it.run_id))}
+            ${ok ? pill("API 成功", "ok") : pill("API 失败", "fail")}
+            ${sizeBadge}
+            ${bypassBadge}
+            ${it.reasoning_text ? pill(`reasoning ${it.reasoning_text.length} 字`) : ""}
+            ${it.response_text ? pill(`response ${it.response_text.length} 字`) : ""}
+          </div>
+        </div>`;
+
+      const errBlock = it.api_error
+        ? `<div class="err">API error: ${esc(it.api_error)}</div>`
+        : "";
+
+      const img = it.image_url
+        ? `<div class="col-img">
+             <img src="${esc(it.image_url)}" alt="image" data-lb="1"/>
+             <div class="img-hint">点击图片放大 · ${esc(it.image || "")}</div>
+           </div>`
+        : "";
+
+      const ans = `
+        <div class="col-ans">
+          <p class="ans-h">模型响应（response_text）</p>
+          <div class="response">${esc(it.response_text || "[空响应]")}</div>
+          ${it.reasoning_text
+            ? `<details class="reasoning"><summary>模型思考过程 reasoning（${it.reasoning_text.length} 字符，点击展开）</summary><pre>${esc(it.reasoning_text)}</pre></details>`
+            : `<div style="margin-top:10px;color:#888;font-size:12px">无 reasoning</div>`}
+          ${it.prompt
+            ? `<details class="prompt-box"><summary>本次使用的 prompt（${it.prompt.length} 字符）</summary><pre>${esc(it.prompt)}</pre></details>`
+            : ""}
+        </div>`;
+
+      return `<div class="card">
+        ${head}
+        ${errBlock}
+        <div class="row">${img}${ans}</div>
+      </div>`;
+    }
+
+    function applyFilter(items) {
+      if (!onlyLatest.checked) return items;
+      const map = new Map();
+      items.forEach(it => {
+        const key = it.image || it.file_name;
+        const prev = map.get(key);
+        if (!prev || (it.run_id || "") > (prev.run_id || "")) map.set(key, it);
+      });
+      return Array.from(map.values()).sort((a, b) =>
+        (b.run_id || "").localeCompare(a.run_id || "")
+      );
+    }
+
+    function attachLightbox(scope) {
+      scope.querySelectorAll("img[data-lb='1']").forEach(img => {
+        img.addEventListener("click", () => {
+          $("#lb-img").src = img.src;
+          $("#lb").hidden = false;
+        });
+      });
+    }
+
+    let cache = [];
+    function render() {
+      const items = applyFilter(cache);
+      countEl.textContent = `共 ${items.length} 条（原始 ${cache.length} 条）`;
+      if (!items.length) {
+        root.innerHTML = '<div class="empty">capability_probing/results/ 下没有 x304_raw.*.json。先跑一次 <code>python -m capability_probing.probe_x304_raw_input --image &lt;name&gt;.png</code>。</div>';
+        return;
+      }
+      root.innerHTML = items.map(renderCard).join("");
+      attachLightbox(root);
+    }
+
+    async function load() {
+      root.innerHTML = '<div class="empty">加载中…</div>';
+      try {
+        const r = await fetch("/api/probes-raw");
+        cache = await r.json();
+        render();
+      } catch (e) {
+        root.innerHTML = `<div class="err">加载失败：${esc(e.message)}</div>`;
+      }
+    }
+
+    $("#refresh-btn").addEventListener("click", load);
+    onlyLatest.addEventListener("change", render);
+    $("#lb").addEventListener("click", () => { $("#lb").hidden = true; });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") $("#lb").hidden = true; });
+    load();
+  </script>
+</body>
+</html>

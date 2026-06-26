@@ -1,0 +1,30 @@
+{
+  "model": "qwen-image-2.0-pro",
+  "tried": [
+    {
+      "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/api/v1/services/aigc/text2image/image-synthesis",
+      "status": 404,
+      "body": ""
+    },
+    {
+      "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/api/v1/services/aigc/multimodal-generation/generation",
+      "status": 403,
+      "body": "{\"code\":\"Model.AccessDenied\",\"message\":\"Model access denied.\",\"request_id\":\"455a61e2-85af-9c18-8606-496c3918f9d9\"}"
+    },
+    {
+      "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/v1/services/aigc/text2image/image-synthesis",
+      "status": 404,
+      "body": ""
+    },
+    {
+      "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/images/generations",
+      "status": 404,
+      "body": ""
+    },
+    {
+      "endpoint": "https://llm-api001.bshg.com.cn/llm-gde-aiteam/v1/images/generations",
+      "status": 404,
+      "body": ""
+    }
+  ]
+}

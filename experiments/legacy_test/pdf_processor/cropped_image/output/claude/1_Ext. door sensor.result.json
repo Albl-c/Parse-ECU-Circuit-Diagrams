@@ -1,0 +1,79 @@
+{
+  "image": "1_Ext. door sensor.png",
+  "prompt_version": "v13",
+  "backend": "claude",
+  "model": "claude-opus-4-7",
+  "ran_at": "2026-06-02T04:26:47",
+  "elapsed_seconds": 10.864055633544922,
+  "api_success": true,
+  "json_valid": true,
+  "structure_valid": true,
+  "overall_success": true,
+  "api_error": null,
+  "validation_error": null,
+  "parsed_data": {
+    "interfaces": [
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "RC door switch L",
+        "connector": "X309_1",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "RC door switch L",
+        "connector": "X309_2",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "RC door switch R",
+        "connector": "X309_3",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "FC door switch up",
+        "connector": "X309_4",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "FC door switch down",
+        "connector": "X309_5",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Ext. door sensor",
+        "device_type": "RC door switch R / FC door switch up / FC door switch down (GND)",
+        "connector": "X309_6",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Heater",
+        "device_type": "Flip mullion heater (12V, 6W)",
+        "connector": "X310_1",
+        "index": ""
+      },
+      {
+        "ecu_type": "DCU",
+        "interface": "Heater",
+        "device_type": "Flip mullion heater (12V, 6W)",
+        "connector": "X310_3",
+        "index": ""
+      }
+    ],
+    "notes": "X309 pin assignments: VCC(1) connects to RC door switch L out; GND(2) connects to RC door switch L GND; SIG2/3/4/5 are signal lines from each switch. Pin 6 (SIG 6) appears to share GND return for multiple switches based on routing. X310 has pins 1(12V), 2(Out), 3(12V), 4(Out); the heater is connected between pin 1 and pin 3 (or between 12V and Out pair). SSB (X311) and Diff. D-Bus (X312) have no external wiring shown."
+  },
+  "raw_response": "```json\n{\n  \"interfaces\": [\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"RC door switch L\",\n      \"connector\": \"X309_1\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"RC door switch L\",\n      \"connector\": \"X309_2\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"RC door switch R\",\n      \"connector\": \"X309_3\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"FC door switch up\",\n      \"connector\": \"X309_4\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"FC door switch down\",\n      \"connector\": \"X309_5\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Ext. door sensor\",\n      \"device_type\": \"RC door switch R / FC door switch up / FC door switch down (GND)\",\n      \"connector\": \"X309_6\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Heater\",\n      \"device_type\": \"Flip mullion heater (12V, 6W)\",\n      \"connector\": \"X310_1\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Heater\",\n      \"device_type\": \"Flip mullion heater (12V, 6W)\",\n      \"connector\": \"X310_3\",\n      \"index\": \"\"\n    }\n  ],\n  \"notes\": \"X309 pin assignments: VCC(1) connects to RC door switch L out; GND(2) connects to RC door switch L GND; SIG2/3/4/5 are signal lines from each switch. Pin 6 (SIG 6) appears to share GND return for multiple switches based on routing. X310 has pins 1(12V), 2(Out), 3(12V), 4(Out); the heater is connected between pin 1 and pin 3 (or between 12V and Out pair). SSB (X311) and Diff. D-Bus (X312) have no external wiring shown.\"\n}\n```",
+  "reasoning": null,
+  "image_source": "raw",
+  "mask_spec": null
+}

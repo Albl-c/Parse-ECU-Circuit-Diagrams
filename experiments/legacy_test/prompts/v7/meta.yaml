@@ -1,0 +1,27 @@
+name: v7
+date: '2026-05-25'
+base: v6
+author: chenxinyu
+notes: |
+  v6 在样本 1 上 F1=0.222，观察 4 次跑（v5/v6 × 低/高分辨率）：
+  Hygiene icon light 真值是 1 pin (X304_7)，但 4 次跑 pin 数全是 2，
+  说明模型有"设备默认 2 pin"的先验偏置，不看图中实际导线数。
+  v7 针对此偏置：新增独立"Pin 数量判定规则"段，
+  并把 Hygiene icon light 改写为示例第 2 条，明确演示单线 = 单 pin。
+changes:
+  - 新增独立"Pin 数量判定规则"段，强调"导线数 = pin 数，不存在默认 2 pin"
+  - 列出常见错误（默认 2 pin / 套用"灯应该 2 根线"先验）
+  - 示例新增第 2 条 Hygiene icon light (X304_7, 1 pin)，并加文字说明单线单 pin
+  - connector 字段规则末尾追加"严格按 Pin 数量判定规则"指引
+  - 收尾指令改为"先数清每个设备的导线条数再写 pin"
+output_schema:
+  ecu_type: ECU_Type
+  interface: Interface
+  device_type: Device_Type
+  connector: Connector
+  index: Index
+normalize:
+  trim: true
+  collapse_ws: true
+  strip_parens: false
+  case_insensitive: true

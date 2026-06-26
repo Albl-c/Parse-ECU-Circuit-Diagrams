@@ -1,0 +1,37 @@
+name: v12
+date: '2026-05-27'
+base: v11.2
+author: chenxinyu
+notes: |
+  用户重写版本：抛弃 v11.2 那套"X??? 标签 = 空间锚点 + 4 排布方向表"的精细化方向规则，
+  改用更朴素的"找标注 1 的 pin、远离 pin1 方向递增"。整体长度从 149 行压到 90 行左右，
+  把"概念辨析 / device_type 判定标准 / 连线追踪 3 步法"这些复杂判定段全部删掉，依赖模型常识。
+
+  v12 关键点：
+    - pin 编号规则：组内有显式标注 "1" 的 pin 作为基准；远离 pin 1 的方向 +1 递增；
+      未接线 pin 也算编号
+    - pin 1 位置：ECU 左边线上是最上面那个；ECU 下边线上是最左边那个
+    - 工作流：先定 ecu_type → 找所有有线 interface 列为待识别项 →
+      逐 interface 找有线 pin 列为待追线项 → 一个 interface 走完再走下一个
+    - 注意条新增："思考太久追不出的 pin 放弃 + notes 里说明原因"作为兜底
+    - D_bus 接口整条忽略保留
+    - 多个 pin 连同一个 device 时用下划线升序合并
+
+changes:
+  - 删除 v11.2 的"重要概念辨析"段（引脚级信号名 vs 连接器级功能组名辨析）
+  - 删除 v11.2 的 "Pin 编号基准定位规则 + 4 排布方向表 + 4 步定位法"，替换为更简洁的"找标 1 的 pin、远离 pin1 方向递增"
+  - 删除 v11.2 的"工作流程三遍法（逐 pin 扫描 → 按 device 汇总 → 排序输出）"，替换为"按 interface 遍历、interface 内逐 pin 追线"的两层循环
+  - 新增"思考较长追不出的 pin 放弃并在 notes 里说明原因"作为模型死循环兜底
+  - device_type 字段说明删除"逐字符核对前缀、多行用空格拼接、补齐右括号"等约束（信任模型常识）
+  - 排除规则只保留 D_bus 整条忽略一条，删除"无外设画出/无法判读丢弃"等条目
+output_schema:
+  ecu_type: ECU_Type
+  interface: Interface
+  device_type: Device_Type
+  connector: Connector
+  index: Index
+normalize:
+  trim: true
+  collapse_ws: true
+  strip_parens: false
+  case_insensitive: true

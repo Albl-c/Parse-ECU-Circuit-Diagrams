@@ -1,0 +1,45 @@
+name: v11.2
+date: '2026-05-26'
+base: v11.1
+author: chenxinyu
+notes: |
+  v11.1 用"远离 `X???` 标签 = pin 1, 朝标签方向递增"——抽象，模型不一定能把
+  "朝标签方向"映射到具体的"向左/向右/向上/向下"。9_Ext. door sensor 上仍漏识别
+  FC 那两个设备，怀疑模型在方向映射上犯糊涂。
+
+  v11.2 做三件事：
+
+    1. 方向规则【举例化】：列出 4 种典型排布（横排标签在左/右、竖排标签在上/下）
+       以表格形式给出 "pin 1 在哪 / 最大 pin 在哪 / 编号往哪方向递增"，不再让模型自己
+       从"朝向"二字推。
+    2. 删冗余约束：
+         - 删掉 "一行记录 = 一个外部设备" 那段独立约束（与新工作流第二遍的汇总意思重复）
+         - 删掉整段 "密集相邻设备处理规则"（pin-first 工作流自然避免平均分配 / 拆段错误）
+         - 删掉整段 "冲突时的优先级"
+         - 删掉 connector 字段说明里 "禁止 3+ pin" 那条（与新工作流不一致：FC sensor 等设备
+           真的可能占 3 个连续 pin）
+    3. 新加【工作流程】段，强制 pin-first：
+         第一遍：扫每根有线 pin，单独记录 "pin x → device X"
+         第二遍：相同 device 合并，pin 升序连接到 connector
+         第三遍：按排序规则输出
+       核心是先列 pin 再合并，避免"看到 device 就反推它占哪几根 pin"的猜测。
+
+changes:
+  - "Pin 方向规则改成具象表格：横排标签在右→pin 1 在最左, 编号左→右; 横排标签在左→pin 1 在最右, 编号右→左; 竖排标签在下→pin 1 在最上, 编号上→下; 竖排标签在上→pin 1 在最下, 编号下→上"
+  - 删除 "一行记录 = 一个外部设备" 独立段（含义并入新"工作流程"的第二遍汇总）
+  - 删除整段 "密集相邻设备处理规则（RC/FC 命名核对、平均分配反例、3+ pin 拆分等）"
+  - 删除整段 "冲突时的优先级"
+  - connector 字段从"只允许 1/2 pin"放宽为"1 个或连续多个 pin（升序下划线连接）"，并删除"禁止 3+ pin" 自检段
+  - 新增 "工作流程" 三段：第一遍逐 pin 找 device，第二遍相同 device 汇总，第三遍按规则排序输出
+  - 4 步流程的第二步同步改成"对照 4 排布表确认 pin 1 位置与方向"
+output_schema:
+  ecu_type: ECU_Type
+  interface: Interface
+  device_type: Device_Type
+  connector: Connector
+  index: Index
+normalize:
+  trim: true
+  collapse_ws: true
+  strip_parens: false
+  case_insensitive: true

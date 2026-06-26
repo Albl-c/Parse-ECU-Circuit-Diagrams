@@ -1,0 +1,26 @@
+name: v8
+date: '2026-05-25'
+base: v6
+author: chenxinyu
+notes: |
+  v6 + 6600 原图实验显示：高分辨率让模型把所有 pin 推到 1（X304_1_2、X305_1_2、X310_1_2 全错），
+  设备识别一面 9/9 全对，问题在 prompt 的"Pin 编号规则"段被高清放大、加重了 pin1 anchor 偏置。
+  v8 在 v6 基础上完全去掉"Pin 编号规则"段，让模型按图中实际标注的 pin 号自己数。
+  保留"导线数 = pin 数"作为 connector 字段说明的一部分（精简版，不另起段落）。
+changes:
+  - 删除独立"Pin 编号规则"段（v6 引入的 pin1 anchor 规则）
+  - connector 字段规则简化：直接说"按图中标注的引脚编号如实写出"
+  - 保留"导线数 = pin 数"作为 connector 字段内联说明
+  - 删除"判断'一个设备占用哪些 pin'"独立段（合并进字段说明）
+  - 删除最后的示例说明文字（输出格式 JSON 已示范）
+output_schema:
+  ecu_type: ECU_Type
+  interface: Interface
+  device_type: Device_Type
+  connector: Connector
+  index: Index
+normalize:
+  trim: true
+  collapse_ws: true
+  strip_parens: false
+  case_insensitive: true

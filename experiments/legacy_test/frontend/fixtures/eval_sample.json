@@ -1,0 +1,100 @@
+{
+  "prompt_version": "v1_fixture",
+  "run_id": "20260101_000000",
+  "prompt_sha": "fixture000",
+  "n_images": 1,
+  "overall": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+  },
+  "images": [
+    {
+      "image": "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png",
+      "elapsed": 12.3,
+      "success": true,
+      "scores": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      },
+      "predicted_rows": [
+        {
+          "ECU_Type": "DCU",
+          "Interface": "Heater",
+          "Device_Type": "Hygiene icon light(12V)",
+          "Connector": "X304_7_8",
+          "Index": ""
+        },
+        {
+          "ECU_Type": "DCU",
+          "Interface": "Ghost",
+          "Device_Type": "Nonexistent device",
+          "Connector": "X999_1_2",
+          "Index": ""
+        }
+      ],
+      "gt_rows": [
+        {
+          "ECU_Type": "DCU",
+          "Interface": "Heater",
+          "Device_Type": "Hygiene icon light(12V)",
+          "Connector": "X304_7_8",
+          "Index": ""
+        },
+        {
+          "ECU_Type": "DCU",
+          "Interface": "Window",
+          "Device_Type": "Window switch",
+          "Connector": "X401_3_4",
+          "Index": "A"
+        }
+      ],
+      "diff": {
+        "tp": [
+          {
+            "row": {
+              "ECU_Type": "DCU",
+              "Interface": "Heater",
+              "Device_Type": "Hygiene icon light(12V)",
+              "Connector": "X304_7_8",
+              "Index": ""
+            },
+            "matched_gt_idx": 0
+          }
+        ],
+        "fp": [
+          {
+            "row": {
+              "ECU_Type": "DCU",
+              "Interface": "Ghost",
+              "Device_Type": "Nonexistent device",
+              "Connector": "X999_1_2",
+              "Index": ""
+            },
+            "reason": "no GT match"
+          }
+        ],
+        "fn": [
+          {
+            "row": {
+              "ECU_Type": "DCU",
+              "Interface": "Window",
+              "Device_Type": "Window switch",
+              "Connector": "X401_3_4",
+              "Index": "A"
+            },
+            "missed_by_model": true
+          }
+        ]
+      },
+      "notes": "fixture sample for frontend smoke test."
+    }
+  ]
+}

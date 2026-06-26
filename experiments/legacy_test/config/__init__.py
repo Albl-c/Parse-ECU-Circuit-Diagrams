@@ -1,0 +1,57 @@
+"""配置模块：提供项目所需的所有配置参数。"""
+from .settings import (
+    # API配置
+    QWEN_API_KEY,
+    QWEN_API_BASE,
+    QWEN_MODEL,
+
+    # PDF处理配置
+    PDF_DPI,
+    IMAGE_FORMAT,
+    MAX_IMAGE_SIZE,
+
+    # API调用配置
+    BATCH_SIZE,
+    TIMEOUT,
+    RETRY_TIMES,
+    REQUEST_INTERVAL,
+
+    # 图像优化配置
+    OPTIMIZE_IMAGE,
+    OPTIMIZE_MAX_SIZE,
+    OPTIMIZE_QUALITY,
+
+    # 目录配置
+    ROOT_DIR,
+    PDFS_DIR,
+    PDF_PROCESSOR_DIR,
+    OUTPUT_IMAGES_DIR,
+    TEMP_DIR,
+    ARCHIVED_IMAGES_DIR,
+    L2_TESTER_DIR,
+    TEST_RESULTS_DIR,
+    LOGS_DIR,
+    PROMPTS_DIR,
+    GROUND_TRUTH_DIR,
+    EVALUATOR_DIR,
+    ANALYSIS_DIR,
+    CHARTS_DIR,
+    REPORTS_DIR,
+    DATA_DIR,
+
+    # 配置函数
+    validate_config,
+    print_config,
+)
+
+__all__ = [
+    'QWEN_API_KEY', 'QWEN_API_BASE', 'QWEN_MODEL',
+    'PDF_DPI', 'IMAGE_FORMAT', 'MAX_IMAGE_SIZE',
+    'BATCH_SIZE', 'TIMEOUT', 'RETRY_TIMES', 'REQUEST_INTERVAL',
+    'OPTIMIZE_IMAGE', 'OPTIMIZE_MAX_SIZE', 'OPTIMIZE_QUALITY',
+    'ROOT_DIR', 'PDFS_DIR', 'PDF_PROCESSOR_DIR', 'OUTPUT_IMAGES_DIR', 'TEMP_DIR',
+    'ARCHIVED_IMAGES_DIR', 'L2_TESTER_DIR', 'TEST_RESULTS_DIR', 'LOGS_DIR',
+    'PROMPTS_DIR', 'GROUND_TRUTH_DIR', 'EVALUATOR_DIR',
+    'ANALYSIS_DIR', 'CHARTS_DIR', 'REPORTS_DIR', 'DATA_DIR',
+    'validate_config', 'print_config',
+]
