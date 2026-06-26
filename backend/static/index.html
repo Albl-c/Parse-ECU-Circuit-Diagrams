@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCU Wiring Extract</title>
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f7f7f8;
+  --border: #e2e2e4;
+  --text: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+html { font-size: 15px; }
+body {
+  font-family: -apple-system, "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ===== Header ===== */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.header h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
+.header .status-dot {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+  margin-right: 8px; vertical-align: middle;
+}
+.dot-ok { background: var(--green); }
+.dot-ng { background: var(--red); }
+
+/* ===== Tabs ===== */
+.tabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+.tab-btn {
+  padding: 10px 20px; border: none; background: none; cursor: pointer;
+  font-size: .92rem; color: var(--text-secondary); border-bottom: 2px solid transparent;
+  transition: all .15s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* ===== Panels ===== */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ===== Upload ===== */
+.dropzone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 48px 24px; text-align: center; cursor: pointer;
+  transition: border-color .15s, background .15s;
+  background: var(--bg-subtle);
+}
+.dropzone.over { border-color: var(--accent); background: #eff6ff; }
+.dropzone p { color: var(--text-secondary); margin-bottom: 8px; }
+.dropzone .hint { font-size: .82rem; color: #999; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 18px; border: none; border-radius: var(--radius);
+  font-size: .88rem; cursor: pointer; font-weight: 500;
+  background: var(--accent); color: #fff; transition: background .15s;
+}
+.btn:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-sm { padding: 5px 12px; font-size: .8rem; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--bg-subtle); }
+
+.upload-actions { margin-top: 14px; display: flex; gap: 8px; align-items: center; }
+
+/* ===== Jobs ===== */
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 16px; align-items: center;
+  flex-wrap: wrap;
+}
+.filter-bar input, .filter-bar select {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: .85rem; background: var(--bg);
+}
+.filter-bar input { width: 220px; }
+
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th {
+  text-align: left; padding: 10px 12px; font-weight: 500;
+  color: var(--text-secondary); border-bottom: 1px solid var(--border);
+  font-size: .82rem; text-transform: uppercase; letter-spacing: .03em;
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:hover td { background: var(--bg-subtle); }
+
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 99px;
+  font-size: .78rem; font-weight: 500;
+}
+.badge-queued { background: #fef3c7; color: #92400e; }
+.badge-running { background: #dbeafe; color: #1e40af; }
+.badge-done { background: #dcfce7; color: #166534; }
+.badge-failed { background: #fee2e2; color: #991b1b; }
+
+.progress-bar {
+  height: 4px; background: #e5e7eb; border-radius: 2px; overflow: hidden;
+  width: 120px; display: inline-block; vertical-align: middle; margin-right: 8px;
+}
+.progress-bar-fill { height: 100%; background: var(--accent); transition: width .3s; }
+
+.empty-state {
+  text-align: center; padding: 48px 0; color: var(--text-secondary);
+}
+
+/* ===== Result ===== */
+.result-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.result-card h3 { font-size: 1rem; margin-bottom: 12px; }
+.result-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: .85rem; color: var(--text-secondary); margin-bottom: 16px; }
+.result-meta span { display: flex; align-items: center; gap: 4px; }
+
+.pin-table-wrap { overflow-x: auto; }
+.pin-table-wrap table { font-size: .82rem; }
+
+.ecu-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.ecu-tab {
+  padding: 5px 14px; border-radius: 99px; font-size: .8rem; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-secondary);
+  transition: all .15s;
+}
+.ecu-tab:hover { border-color: var(--accent); color: var(--accent); }
+.ecu-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ===== Confidence ===== */
+.conf-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.conf-card {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+}
+.conf-card h4 { font-size: .95rem; margin-bottom: 10px; }
+.conf-row { display: flex; justify-content: space-between; font-size: .84rem; margin-bottom: 4px; }
+.conf-row .label { color: var(--text-secondary); }
+.conf-row .value { font-weight: 600; }
+.conf-pct { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.conf-pct.good { color: var(--green); }
+.conf-pct.warn { color: var(--amber); }
+.conf-pct.bad { color: var(--red); }
+
+/* ===== Toast ===== */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+.toast {
+  padding: 12px 20px; border-radius: var(--radius); margin-bottom: 8px;
+  font-size: .88rem; box-shadow: 0 4px 12px rgba(0,0,0,.12);
+  animation: slideIn .2s ease;
+  max-width: 360px;
+}
+.toast-success { background: #dcfce7; color: #166534; }
+.toast-error { background: #fee2e2; color: #991b1b; }
+.toast-info { background: #dbeafe; color: #1e40af; }
+@keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ===== Spinner ===== */
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin .6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.file-input-hidden { display: none; }
+
+/* ===== Result Modal ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  background: rgba(0,0,0,.45);
+  align-items: center; justify-content: center; padding: 24px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--bg); border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  width: 100%; max-width: 960px; max-height: 88vh;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border); flex: 0 0 auto;
+}
+.modal-head h3 { font-size: 1rem; font-weight: 600; }
+.modal-close {
+  border: none; background: none; cursor: pointer; line-height: 1;
+  font-size: 1.5rem; color: var(--text-secondary); padding: 0 4px;
+}
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 16px 20px; overflow: auto; flex: 1 1 auto; }
+.modal-meta {
+  display: flex; gap: 18px; flex-wrap: wrap; font-size: .84rem;
+  color: var(--text-secondary); margin-bottom: 14px;
+}
+.result-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.result-table th {
+  position: sticky; top: -16px; background: var(--bg); z-index: 1;
+}
+.result-table td.ecu-col { font-weight: 600; white-space: nowrap; }
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .filter-bar { flex-direction: column; }
+  .filter-bar input { width: 100%; }
+  .conf-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DCU Wiring Extract</h1>
+  <div id="healthStatus" style="font-size:.85rem; color: var(--text-secondary);">
+    连接中…
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="upload">上传提取</button>
+  <button class="tab-btn" data-tab="jobs">任务管理</button>
+  <button class="tab-btn" data-tab="confidence">置信度</button>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ================= Upload Panel ================= -->
+<div class="panel active" id="panelUpload">
+  <div class="dropzone" id="dropzone">
+    <p id="dropText">拖拽 PDF 文件到此处，或点击选择</p>
+    <span class="hint">支持单次最多 10 个文件，每个 &le; 50 MB</span>
+  </div>
+  <input type="file" id="fileInput" class="file-input-hidden"
+         accept=".pdf" multiple>
+  <div id="uploadPreview" style="margin-top: 12px;"></div>
+  <div class="upload-actions" id="uploadActions" style="display:none;">
+    <button class="btn" id="uploadBtn">开始提取</button>
+    <button class="btn btn-outline" id="clearBtn">清空</button>
+    <span id="uploadStatus" style="font-size:.85rem; color: var(--text-secondary);"></span>
+  </div>
+</div>
+
+<!-- ================= Jobs Panel ================= -->
+<div class="panel" id="panelJobs">
+  <div class="filter-bar">
+    <input type="text" id="jobFilter" placeholder="搜索 job_id / 文件名…">
+    <div style="position: relative; display: inline-flex; align-items: center;">
+      <input type="text" id="datePickerInput" readonly placeholder="选择日期" style="width: 120px; cursor: pointer; background: var(--bg); padding-right: 28px;">
+      <span id="datePickerIcon" style="position: absolute; right: 8px; cursor: pointer; color: var(--text-secondary); font-size: 1rem;">📅</span>
+      <div id="datePickerDropdown" style="display: none; position: absolute; top: 100%; left: 0; z-index: 100; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15); min-width: 280px;">
+        <div id="datePickerHeader" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <button type="button" id="dpPrev" style="border: none; background: none; cursor: pointer; font-size: 1.1rem; padding: 4px 8px;">‹</button>
+          <span id="dpTitle" style="font-weight: 600; cursor: pointer;"></span>
+          <button type="button" id="dpNext" style="border: none; background: none; cursor: pointer; font-size: 1.1rem; padding: 4px 8px;">›</button>
+        </div>
+        <div id="dpBody"></div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" id="dpClear" class="btn btn-sm btn-outline">清除</button>
+          <button type="button" id="dpApply" class="btn btn-sm">筛选</button>
+        </div>
+      </div>
+    </div>
+    <select id="jobRequestSelect" style="min-width: 200px;">
+      <option value="">请求</option>
+    </select>
+    <select id="jobStatusFilter">
+      <option value="all">状态</option>
+      <option value="queued">queued</option>
+      <option value="running">running</option>
+      <option value="done">done</option>
+      <option value="failed">failed</option>
+    </select>
+    <button class="btn btn-sm btn-outline" id="refreshJobsBtn">刷新</button>
+    <span id="jobCount" style="font-size:.82rem; color: var(--text-secondary); margin-left: auto;"></span>
+  </div>
+  <div id="jobsList"></div>
+</div>
+
+<!-- ================= Result Modal ================= -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="resultModalTitle">提取结果</h3>
+      <button class="modal-close" id="resultModalClose" aria-label="关闭">&times;</button>
+    </div>
+    <div class="modal-body" id="resultModalBody"></div>
+  </div>
+</div>
+
+<!-- ================= Confidence Panel ================= -->
+<div class="panel" id="panelConfidence">
+  <div id="confidenceContent" class="conf-grid"></div>
+  <div id="confidenceMeta" style="font-size:.84rem; color: var(--text-secondary); margin-top: 12px;"></div>
+</div>
+
+<script>
+// ========================= Helpers =========================
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  $('#toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error?.message || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// ========================= Health =========================
+async function checkHealth() {
+  try {
+    const h = await api('/healthz');
+    const dot = h.status === 'ok' ? 'dot-ok' : 'dot-ng';
+    const label = h.status === 'ok' ? '服务正常' : '降级运行';
+    const jobs = `队列: ${h.jobs.queued} 等待 / ${h.jobs.running} 运行中`;
+    $('#healthStatus').innerHTML =
+      `<span class="status-dot ${dot}"></span>${label} · ${jobs}`;
+  } catch {
+    $('#healthStatus').innerHTML =
+      '<span class="status-dot dot-ng"></span>无法连接 API';
+  }
+}
+
+// ========================= Tabs =========================
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    $$('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(`#panel${btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1)}`).classList.add('active');
+    if (btn.dataset.tab === 'jobs') refreshJobs();
+    if (btn.dataset.tab === 'confidence') loadConfidence();
+  });
+});
+
+// ========================= Upload =========================
+let selectedFiles = [];
+
+const dropzone = $('#dropzone');
+const fileInput = $('#fileInput');
+
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault(); dropzone.classList.remove('over');
+  addFiles(e.dataTransfer.files);
+});
+fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+function addFiles(fileList) {
+  for (const f of fileList) {
+    if (!f.name.toLowerCase().endsWith('.pdf')) { toast(`${f.name} 不是 PDF`, 'error'); continue; }
+    if (f.size > 50 * 1024 * 1024) { toast(`${f.name} 超过 50 MB`, 'error'); continue; }
+    selectedFiles.push(f);
+  }
+  renderUploadPreview();
+}
+
+function renderUploadPreview() {
+  if (selectedFiles.length === 0) {
+    $('#uploadPreview').innerHTML = '';
+    $('#uploadActions').style.display = 'none';
+    return;
+  }
+  const html = selectedFiles.map((f, i) =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:.85rem;">
+      <span>${f.name} <span style="color:#999">(${(f.size/1024).toFixed(0)} KB)</span></span>
+      <button class="btn btn-sm btn-outline" data-remove="${i}" style="padding:2px 8px;">✕</button>
+    </div>`
+  ).join('');
+  $('#uploadPreview').innerHTML = html;
+  $('#uploadActions').style.display = 'flex';
+  $('#uploadStatus').textContent = `${selectedFiles.length} 个文件待提交`;
+  $$('#uploadPreview [data-remove]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedFiles.splice(+btn.dataset.remove, 1);
+      renderUploadPreview();
+    });
+  });
+}
+
+$('#clearBtn').addEventListener('click', () => {
+  selectedFiles = []; fileInput.value = '';
+  renderUploadPreview();
+});
+
+// 在「提交那一刻」记录本次请求（一次提交 = 一个批次），同时把文件名存进批次，
+// 这样请求下拉的「编号 文件名」即使 job 过期/页面刷新也始终可靠。
+// items: [{ job_id, filename }]
+function recordSubmission(items) {
+  items = (items || []).filter(it => it && it.job_id);
+  if (!items.length) return;
+  try {
+    const tracked = JSON.parse(localStorage.getItem('dcu_jobs') || '{}');
+    items.forEach(it => { tracked[it.job_id] = true; });
+    localStorage.setItem('dcu_jobs', JSON.stringify(tracked));
+
+    const now = new Date();
+    const timeStr = now.toISOString().split('T')[0] + ' ' + now.toTimeString().split(' ')[0]; // YYYY-MM-DD HH:MM:SS
+    const batches = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}');
+    batches[`batch_${now.getTime()}`] = {
+      time: timeStr,
+      job_ids: items.map(it => it.job_id),
+      filenames: items.map(it => it.filename || ''),
+      count: items.length,
+    };
+    localStorage.setItem(BATCH_KEY, JSON.stringify(batches));
+  } catch { /* ignore */ }
+}
+
+$('#uploadBtn').addEventListener('click', async () => {
+  if (!selectedFiles.length) return;
+  $('#uploadBtn').disabled = true;
+  $('#uploadBtn').innerHTML = '<span class="spinner"></span> 提交中…';
+  try {
+    const formData = new FormData();
+    for (const f of selectedFiles) formData.append('files', f);
+    if (selectedFiles.length === 1) {
+      const fname = selectedFiles[0].name;
+      const res = await api('/extract', {
+        method: 'POST',
+        body: (() => { const fd = new FormData(); fd.append('file', selectedFiles[0]); return fd; })(),
+      });
+      recordSubmission([{ job_id: res.job_id, filename: fname }]);
+      toast(`已提交: ${fname} → ${res.job_id}`, 'success');
+    } else {
+      const res = await api('/extract/batch', { method: 'POST', body: formData });
+      recordSubmission((res.submitted || []).map(s => ({ job_id: s.job_id, filename: s.filename })));
+      const n = res.summary?.submitted || 0;
+      toast(`批量提交完成: ${n}/${selectedFiles.length} 成功`, n === selectedFiles.length ? 'success' : 'error');
+    }
+    selectedFiles = []; fileInput.value = '';
+    renderUploadPreview();
+  } catch (err) {
+    toast('提交失败: ' + err.message, 'error');
+  } finally {
+    $('#uploadBtn').disabled = false;
+    $('#uploadBtn').innerHTML = '开始提取';
+  }
+});
+
+// ========================= Jobs =========================
+let allJobs = [];
+
+// localStorage 存储请求批次信息: { "batch_id": { time: "YYYY-MM-DD HH:MM:SS", job_ids: [...] } }
+const BATCH_KEY = 'dcu_batches';
+
+// 日期选择器状态
+let datePickerState = {
+  mode: 'yearMonth',    // day | yearMonth (年月组合视图)
+  selectedYear: null,
+  selectedMonth: null,
+  selectedDay: null,
+  viewYear: new Date().getFullYear(),  // 当前显示的年
+  viewMonth: new Date().getMonth() + 1, // 当前显示的月
+  // 缓存数据，避免每次渲染重复遍历 allJobs
+  yearsWithData: new Set(),    // 有任务的年份
+  monthsWithData: {},         // { year: Set([month, ...]) }
+  daysWithData: {},           // { "year-month": Set([day, ...]) }
+};
+
+const CURRENT_YEAR = new Date().getFullYear();
+const YEAR_RANGE_START = CURRENT_YEAR - 4; // 最近5年
+
+// 更新日期选择器缓存数据（在 allJobs 更新后调用）
+function updateDatePickerCache() {
+  const years = new Set();
+  const months = {};
+  const days = {};
+
+  allJobs.forEach(j => {
+    if (!j.submitted_at) return;
+    const [y, m, d] = j.submitted_at.split('T')[0].split('-').map(Number);
+    years.add(y);
+    if (!months[y]) months[y] = new Set();
+    months[y].add(m);
+    const key = `${y}-${m}`;
+    if (!days[key]) days[key] = new Set();
+    days[key].add(d);
+  });
+
+  datePickerState.yearsWithData = years;
+  datePickerState.monthsWithData = months;
+  datePickerState.daysWithData = days;
+}
+
+let isRefreshingJobs = false;
+async function refreshJobs() {
+  if (isRefreshingJobs) return;  // 并发护栏：上一轮未完成则跳过，避免刷新风暴叠加
+  isRefreshingJobs = true;
+  try {
+    const tracked = JSON.parse(localStorage.getItem('dcu_jobs') || '{}');
+    const ids = Object.keys(tracked);
+    // 并发拉取；404/过期的 job 标记为 null 并从跟踪表剔除（避免 N 只增不减）
+    const results = await Promise.all(ids.map(id =>
+      api(`/jobs/${id}`).catch(() => { delete tracked[id]; return null; })
+    ));
+    const jobs = results.filter(Boolean);
+    localStorage.setItem('dcu_jobs', JSON.stringify(tracked));  // 写回剔除死 id 后的跟踪表
+    jobs.sort((a, b) => (b.submitted_at || '').localeCompare(a.submitted_at || ''));
+    allJobs = jobs;
+    updateDatePickerCache();  // 更新日期选择器缓存数据
+    updateRequestSelect();
+    renderJobs();
+  } catch (err) {
+    $('#jobsList').innerHTML = `<div class="empty-state">加载失败: ${err.message}</div>`;
+  } finally {
+    isRefreshingJobs = false;
+  }
+}
+
+// ========================= DatePicker =========================
+function initDatePicker() {
+  const input = $('#datePickerInput');
+  const icon = $('#datePickerIcon');
+  const dropdown = $('#datePickerDropdown');
+  const dpBody = $('#dpBody');
+
+  // 点击输入框或图标显示下拉
+  [input, icon].forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+      if (dropdown.style.display === 'block') {
+        // 方案 A：打开即显示日历（day 视图）；点标题可弹年月快选
+        datePickerState.mode = 'day';
+        datePickerState.viewYear = datePickerState.selectedYear || CURRENT_YEAR;
+        datePickerState.viewMonth = datePickerState.selectedMonth || new Date().getMonth() + 1;
+        renderDatePicker();
+      }
+    });
+  });
+
+  // 点击外部关闭
+  document.addEventListener('click', (e) => {
+    if (!input.parentElement.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+
+  // 事件委托：年份下拉、月份点击、日期点击都绑定到 dpBody
+  dpBody.addEventListener('change', (e) => {
+    if (e.target.id === 'dpYearSelect') {
+      datePickerState.viewYear = parseInt(e.target.value) || CURRENT_YEAR;
+      datePickerState.selectedYear = datePickerState.viewYear;
+      updateDateInputDisplay();
+      renderDatePicker();
+    }
+  });
+
+  dpBody.addEventListener('click', (e) => {
+    const target = e.target;
+    // 月份点击（所有月份都可点击）
+    if (target.dataset.month) {
+      datePickerState.selectedYear = datePickerState.viewYear;
+      datePickerState.selectedMonth = parseInt(target.dataset.month);
+      datePickerState.selectedDay = null;
+      datePickerState.viewMonth = datePickerState.selectedMonth;
+      datePickerState.mode = 'day';
+      updateDateInputDisplay();
+      renderDatePicker();
+      return;
+    }
+    // 日期点击：点天即应用筛选并关闭下拉，省去再点「筛选」
+    if (target.dataset.day) {
+      // 方案 A：直接从日历点天时，把当前视图的年/月一并锁定，否则只有"日"会跨年月误筛
+      datePickerState.selectedYear = datePickerState.viewYear;
+      datePickerState.selectedMonth = datePickerState.viewMonth;
+      datePickerState.selectedDay = parseInt(target.dataset.day);
+      updateDateInputDisplay();
+      dropdown.style.display = 'none';
+      updateRequestSelect();
+      renderJobs();
+      return;
+    }
+  });
+
+  // 上一年/月（仅在 day 模式有效）
+  $('#dpPrev').addEventListener('click', () => {
+    if (datePickerState.mode === 'day') {
+      datePickerState.viewMonth--;
+      if (datePickerState.viewMonth < 1) {
+        datePickerState.viewMonth = 12;
+        datePickerState.viewYear = Math.max(YEAR_RANGE_START, datePickerState.viewYear - 1);
+      }
+      renderDatePicker();
+    }
+  });
+
+  // 下一年/月（仅在 day 模式有效）
+  $('#dpNext').addEventListener('click', () => {
+    if (datePickerState.mode === 'day') {
+      datePickerState.viewMonth++;
+      if (datePickerState.viewMonth > 12) {
+        datePickerState.viewMonth = 1;
+        datePickerState.viewYear = Math.min(CURRENT_YEAR, datePickerState.viewYear + 1);
+      }
+      renderDatePicker();
+    }
+  });
+
+  // 点击标题返回年月视图（仅在 day 模式有效）
+  $('#dpTitle').addEventListener('click', () => {
+    if (datePickerState.mode === 'day') {
+      datePickerState.mode = 'yearMonth';
+      renderDatePicker();
+    }
+  });
+
+  // 清除
+  $('#dpClear').addEventListener('click', () => {
+    datePickerState.selectedYear = null;
+    datePickerState.selectedMonth = null;
+    datePickerState.selectedDay = null;
+    updateDateInputDisplay();
+    dropdown.style.display = 'none';
+    updateRequestSelect();
+    renderJobs();
+  });
+
+  // 筛选
+  $('#dpApply').addEventListener('click', () => {
+    dropdown.style.display = 'none';
+    updateRequestSelect();
+    renderJobs();
+  });
+}
+
+function renderDatePicker() {
+  const dpTitle = $('#dpTitle');
+  const dpBody = $('#dpBody');
+  const prevBtn = $('#dpPrev');
+  const nextBtn = $('#dpNext');
+
+  const cache = datePickerState;
+
+  if (cache.mode === 'yearMonth') {
+    // 年月组合视图：上方年份下拉 + 下方月份网格
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.style.visibility = 'hidden';
+
+    dpTitle.textContent = '选择年月';
+    dpTitle.style.cursor = 'default';
+
+    // 从缓存提取当前年份有任务的月份
+    const monthsSet = cache.monthsWithData[cache.viewYear] || new Set();
+
+    let html = `
+      <div style="margin-bottom: 12px;">
+        <select id="dpYearSelect" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); font-size: .9rem;">
+          ${Array.from({length: 5}, (_, i) => YEAR_RANGE_START + i)
+            .map(y => `<option value="${y}" ${cache.viewYear === y ? 'selected' : ''}>${y}年</option>`)
+            .join('')}
+        </select>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+    `;
+
+    const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+    for (let m = 1; m <= 12; m++) {
+      const hasJobs = monthsSet.has(m);
+      const selected = cache.selectedMonth === m;
+      const style = selected
+        ? 'background: var(--accent); color: #fff; cursor: pointer;'
+        : hasJobs
+          ? 'background: var(--bg-subtle); cursor: pointer;'
+          : 'color: var(--text-secondary); cursor: pointer;';
+      html += `<div style="padding: 10px 0; text-align: center; border-radius: 4px; ${style}"
+                   data-month="${m}">${monthNames[m-1]}</div>`;
+    }
+    html += '</div>';
+    dpBody.innerHTML = html;
+
+  } else if (cache.mode === 'day') {
+    // 日期视图：标准日历格式
+    prevBtn.style.visibility = 'visible';
+    nextBtn.style.visibility = 'visible';
+
+    dpTitle.textContent = `${cache.viewYear}年${cache.viewMonth}月`;
+    dpTitle.style.cursor = 'pointer';
+
+    // 计算当月天数和起始星期
+    const daysInMonth = new Date(cache.viewYear, cache.viewMonth, 0).getDate();
+    const firstDay = new Date(cache.viewYear, cache.viewMonth - 1, 1).getDay(); // 0=周日
+
+    // 从缓存提取该月有任务的日期
+    const key = `${cache.viewYear}-${cache.viewMonth}`;
+    const daysSet = cache.daysWithData[key] || new Set();
+
+    // 星期标题
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+    let html = '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: .82rem; color: var(--text-secondary); margin-bottom: 4px;">';
+    weekDays.forEach(d => html += `<div>${d}</div>`);
+    html += '</div><div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;">';
+
+    // 空格子（周日=0，需补充空格）
+    for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+    // 日期
+    for (let d = 1; d <= daysInMonth; d++) {
+      const hasJobs = daysSet.has(d);
+      const selected = cache.selectedDay === d;
+      const style = selected
+        ? 'background: var(--accent); color: #fff; cursor: pointer;'
+        : hasJobs
+          ? 'background: var(--bg-subtle); cursor: pointer;'
+          : 'color: var(--text-secondary); cursor: pointer;';
+      html += `<div style="padding: 8px 0; border-radius: 4px; ${style}"
+                   data-day="${d}">${d}</div>`;
+    }
+    html += '</div>';
+    dpBody.innerHTML = html;
+  }
+}
+
+function updateDateInputDisplay() {
+  const input = $('#datePickerInput');
+  if (!datePickerState.selectedYear) {
+    input.value = '';
+    input.placeholder = '选择日期';
+  } else if (!datePickerState.selectedMonth) {
+    input.value = `${datePickerState.selectedYear}年`;
+  } else if (!datePickerState.selectedDay) {
+    input.value = `${datePickerState.selectedYear}年${datePickerState.selectedMonth}月`;
+  } else {
+    input.value = `${datePickerState.selectedYear}-${String(datePickerState.selectedMonth).padStart(2,'0')}-${String(datePickerState.selectedDay).padStart(2,'0')}`;
+  }
+}
+
+function updateRequestSelect() {
+  const year = datePickerState.selectedYear;
+  const month = datePickerState.selectedMonth;
+  const day = datePickerState.selectedDay;
+  const requestSelect = $('#jobRequestSelect');
+  const prev = requestSelect.value;  // 保留当前选择，避免每 3 秒刷新把用户选的请求清掉
+  requestSelect.innerHTML = '<option value="">请求</option>';
+
+  // 一次提交 = 一个批次
+  const batches = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}');
+  const batchList = [];
+
+  for (const [batchId, batchInfo] of Object.entries(batches)) {
+    const timeStr = batchInfo.time || '';
+    if (!timeStr) continue;
+    const dateParts = timeStr.split(' ')[0].split('-'); // [YYYY, MM, DD]
+
+    // 日期筛选
+    if (year && parseInt(dateParts[0]) !== year) continue;
+    if (month && parseInt(dateParts[1]) !== month) continue;
+    if (day && parseInt(dateParts[2]) !== day) continue;
+
+    batchList.push({ batchId, time: timeStr, info: batchInfo });
+  }
+
+  // 按时间升序，编号 1 = 最早
+  batchList.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+  // 标签：编号 文件名（多文件 → 首个 等N个，N=本次提交文件总数）
+  batchList.forEach((b, idx) => {
+    const names = b.info.filenames || [];
+    const jobIds = b.info.job_ids || [];
+    const count = b.info.count || names.length || jobIds.length;
+    const first = names[0] || (jobIds[0] ? jobIds[0].slice(0, 8) : '');
+    const label = count > 1 ? `${idx + 1} ${first} 等${count}个` : `${idx + 1} ${first}`;
+    const opt = document.createElement('option');  // 用 textContent，避免文件名含特殊字符破坏 HTML
+    opt.value = b.batchId;
+    opt.textContent = label;
+    requestSelect.appendChild(opt);
+  });
+
+  // 恢复之前的选择（若该批次仍存在）
+  if (prev && batches[prev]) requestSelect.value = prev;
+}
+
+function renderJobs() {
+  const filter = $('#jobFilter').value.toLowerCase();
+  const statusFilter = $('#jobStatusFilter').value;
+  const year = datePickerState.selectedYear;
+  const month = datePickerState.selectedMonth;
+  const day = datePickerState.selectedDay;
+  const selectedBatch = $('#jobRequestSelect').value;
+
+  // 批次过滤的 job_id 集合，循环外算一次（避免每个 job 都解析一遍 localStorage）
+  let selectedBatchIds = null;
+  if (selectedBatch) {
+    const batchInfo = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}')[selectedBatch];
+    selectedBatchIds = new Set(batchInfo ? (batchInfo.job_ids || []) : []);
+  }
+
+  let filtered = allJobs.filter(j => {
+    // 日期过滤
+    if ((year || month || day) && j.submitted_at) {
+      const parts = j.submitted_at.split('T')[0].split('-');
+      if (year && parseInt(parts[0]) !== year) return false;
+      if (month && parseInt(parts[1]) !== month) return false;
+      if (day && parseInt(parts[2]) !== day) return false;
+    }
+    // 批次过滤
+    if (selectedBatchIds && !selectedBatchIds.has(j.job_id)) return false;
+    // 状态过滤
+    if (statusFilter !== 'all' && j.status !== statusFilter) return false;
+    // 文本搜索
+    if (filter && !(j.job_id.toLowerCase().includes(filter) || (j.pdf_filename || '').toLowerCase().includes(filter))) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    $('#jobsList').innerHTML = '<div class="empty-state">暂无任务</div>';
+    $('#jobCount').textContent = '';
+    return;
+  }
+
+  $('#jobCount').textContent = `共 ${filtered.length} 个`;
+
+  const html = `<table>
+    <thead><tr>
+      <th>文件名</th><th>状态</th><th>进度</th><th>提交时间</th><th>操作</th>
+    </tr></thead>
+    <tbody>${filtered.map(j => {
+    const pct = j.progress ? Math.round((j.progress.pins_done / Math.max(j.progress.pins_total, 1)) * 100) : 0;
+    const badgeClass = `badge-${j.status}`;
+    const stage = j.stage ? `<span style="font-size:.78rem;color:var(--text-secondary);margin-left:6px;">${j.stage}</span>` : '';
+    const actions = [];
+    if (j.status === 'done') actions.push(`<a href="#" data-view="${j.job_id}">查看</a>`);
+    if (j.status === 'failed') actions.push(`<span style="color:var(--red);font-size:.82rem;">${j.error?.code || ''}</span>`);
+    return `<tr>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${j.pdf_filename || j.job_id.slice(0,8)}</td>
+      <td><span class="badge ${badgeClass}">${j.status}</span>${stage}</td>
+      <td>${j.status === 'running' ? `<span class="progress-bar"><span class="progress-bar-fill" style="width:${pct}%"></span></span>${pct}% (${j.progress?.pins_done || 0}/${j.progress?.pins_total || 0})` : j.status === 'done' ? `<span style="color:var(--green)">✓</span>` : ''}</td>
+      <td style="font-size:.82rem;color:var(--text-secondary);">${j.submitted_at || ''}</td>
+      <td style="white-space:nowrap;">${actions.join(' · ') || '—'}</td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+  $('#jobsList').innerHTML = html;
+
+  $$('#jobsList [data-view]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      openResultModal(btn.dataset.view);
+    });
+  });
+}
+
+$('#jobFilter').addEventListener('input', renderJobs);
+$('#jobRequestSelect').addEventListener('change', renderJobs);
+$('#jobStatusFilter').addEventListener('change', renderJobs);
+$('#refreshJobsBtn').addEventListener('click', refreshJobs);
+
+// Auto-refresh running jobs every 3s
+setInterval(() => {
+  if ($('#panelJobs').classList.contains('active')) refreshJobs();
+}, 3000);
+
+// ========================= Result Modal =========================
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const resultModal = $('#resultModal');
+
+function closeResultModal() { resultModal.classList.remove('open'); }
+$('#resultModalClose').addEventListener('click', closeResultModal);
+resultModal.addEventListener('click', e => { if (e.target === resultModal) closeResultModal(); }); // 点背景关闭
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && resultModal.classList.contains('open')) closeResultModal();
+});
+
+async function openResultModal(jobId) {
+  resultModal.classList.add('open');
+  $('#resultModalTitle').textContent = '提取结果';
+  $('#resultModalBody').innerHTML = '<div class="empty-state">加载中…</div>';
+  try {
+    const result = await api(`/jobs/${jobId}/result`);
+    const job = await api(`/jobs/${jobId}`);
+    $('#resultModalTitle').textContent = job.pdf_filename || jobId;
+
+    const ifaces = result.interfaces || [];
+    // 按 ECU Type 分组：保持出现顺序，同类相邻
+    const groups = new Map();
+    for (const it of ifaces) {
+      const ecu = it.ecu_type || '—';
+      if (!groups.has(ecu)) groups.set(ecu, []);
+      groups.get(ecu).push(it);
+    }
+
+    let rowsHtml = '';
+    for (const [ecu, rows] of groups) {
+      for (const it of rows) {
+        rowsHtml += `<tr>
+          <td class="ecu-col">${esc(ecu)}</td>
+          <td>${esc(it.interface)}</td>
+          <td>${esc(it.device_type)}</td>
+          <td><code style="font-size:.78rem;">${esc(it.connector)}</code></td>
+          <td>${esc(it.index)}</td>
+        </tr>`;
+      }
+    }
+
+    const meta = `<div class="modal-meta">
+      <span>ECU 分组: ${groups.size}</span>
+      <span>总条数: ${ifaces.length}</span>
+      <span>用时: ${job.elapsed_s ? job.elapsed_s.toFixed(1) + 's' : '—'}</span>
+    </div>`;
+
+    $('#resultModalBody').innerHTML = ifaces.length ? `${meta}
+      <table class="result-table">
+        <thead><tr>
+          <th>ECU Type</th><th>Interface</th><th>Device Type</th><th>Connector</th><th>Index</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>` : '<div class="empty-state">无提取结果</div>';
+
+  } catch (err) {
+    $('#resultModalBody').innerHTML =
+      `<div class="empty-state" style="color:var(--red);">加载失败: ${esc(err.message)}</div>`;
+  }
+}
+
+// ========================= Confidence =========================
+async function loadConfidence() {
+  $('#confidenceContent').innerHTML = '<div class="empty-state">加载中…</div>';
+  try {
+    const data = await api('/confidence');
+    let cards = '';
+    for (const ecu of (data.ecu_confidence || [])) {
+      const pct = (ecu.strict * 100).toFixed(1);
+      const cls = ecu.strict >= 0.9 ? 'good' : ecu.strict >= 0.8 ? 'warn' : 'bad';
+      cards += `<div class="conf-card">
+        <h4>${ecu.ecu}</h4>
+        <div class="conf-pct ${cls}">${pct}%</div>
+        <div class="conf-row"><span class="label">匹配</span><span class="value">${ecu.match}</span></div>
+        <div class="conf-row"><span class="label">不一致</span><span class="value">${ecu.diff}</span></div>
+        <div class="conf-row"><span class="label">遗漏</span><span class="value">${ecu.missed}</span></div>
+        <div class="conf-row"><span class="label">样本数</span><span class="value">${ecu.n_samples}</span></div>
+        <div class="conf-row"><span class="label">Precision</span><span class="value">${ecu.precision?.toFixed(3) || '—'}</span></div>
+      </div>`;
+    }
+    $('#confidenceContent').innerHTML = cards || '<div class="empty-state">无置信度数据</div>';
+    $('#confidenceMeta').textContent = data.generated_at
+      ? `基线生成时间: ${new Date(data.generated_at).toLocaleString('zh-CN')} · 覆盖 ${data.n_pdfs} 个 PDF`
+      : '';
+  } catch {
+    $('#confidenceContent').innerHTML = '<div class="empty-state">无法加载置信度数据（可能尚未生成 baseline）</div>';
+  }
+}
+
+// ========================= Init =========================
+// 一次性清理被旧 bug 污染的批次：同一组 job_ids 只保留最早的一条。
+// 旧版每次轮询都写一条 batch，导致 dcu_batches 里同一 job 重复成百上千条。
+(function cleanupPollutedBatches() {
+  try {
+    const batches = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}');
+    const entries = Object.entries(batches);
+    if (!entries.length) return;
+    entries.sort((a, b) => (a[1].time || '').localeCompare(b[1].time || ''));  // 升序，保留最早
+    const seen = new Set();
+    const cleaned = {};
+    for (const [batchId, info] of entries) {
+      const key = (info.job_ids || []).slice().sort().join(',');
+      if (!key || seen.has(key)) continue;  // 同组已有更早批次，丢弃
+      seen.add(key);
+      cleaned[batchId] = info;
+    }
+    if (Object.keys(cleaned).length !== entries.length) {
+      localStorage.setItem(BATCH_KEY, JSON.stringify(cleaned));
+    }
+  } catch { /* ignore */ }
+})();
+
+checkHealth();
+initDatePicker();
+setInterval(checkHealth, 30000);
+</script>
+
+</body>
+</html>
