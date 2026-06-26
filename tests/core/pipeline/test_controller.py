@@ -8,10 +8,11 @@ import pytest
 from core.pipeline.controller import run_pipeline
 
 
-PDF = ("/home/chenxinyu/cl/test/pdfs/archived/"
-       "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
-PNG = ("/home/chenxinyu/cl/test/pdf_processor/archived/"
-       "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
+_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
+PDF = str(_LEGACY / "pdfs" / "archived"
+          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
+PNG = str(_LEGACY / "pdf_processor" / "archived"
+          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
 
 
 def _mock_resp(text):

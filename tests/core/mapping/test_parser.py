@@ -8,10 +8,10 @@ from core.mapping.parser import (
     parse_connector_tokens,
     parse_index_table,
 )
+from core.mapping.query import _CACHE_DIR
 
 FIXTURE = str(
-    Path(__file__).resolve().parents[3]
-    / "core" / "cache"
+    Path(_CACHE_DIR)
     / "CPM_DeviceIndexAssignment" / "CPM_DeviceIndexAssignment.md"
 )
 

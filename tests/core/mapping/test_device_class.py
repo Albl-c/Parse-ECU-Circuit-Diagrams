@@ -13,13 +13,13 @@ import pytest
 
 from core.mapping import query as lookup_mod
 from core.mapping.query import (
+    _CACHE_DIR,
     _device_class_tokens,
     _normalize_class,
 )
 
 FIXTURE = str(
-    Path(__file__).resolve().parents[3]
-    / "core" / "cache"
+    Path(_CACHE_DIR)
     / "CPM_DeviceIndexAssignment" / "CPM_DeviceIndexAssignment.md"
 )
 

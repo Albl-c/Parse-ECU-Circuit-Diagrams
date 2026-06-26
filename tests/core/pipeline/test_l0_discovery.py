@@ -1,4 +1,6 @@
 """L0 discovery — DCU bbox, interface labels, non-DBus filter."""
+from pathlib import Path
+
 import fitz
 import pytest
 
@@ -15,15 +17,16 @@ from core.pipeline.l0_discovery import (
 )
 
 
+_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
 PDF_FIXTURE = (
-    "/home/chenxinyu/cl/test/pdfs/archived/"
-    "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf"
+    _LEGACY / "pdfs" / "archived"
+    / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf"
 )
 
 
 @pytest.fixture(scope="module")
 def page():
-    doc = fitz.open(PDF_FIXTURE)
+    doc = fitz.open(str(PDF_FIXTURE))
     return doc[0]
 
 

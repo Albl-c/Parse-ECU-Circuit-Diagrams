@@ -11,10 +11,11 @@ from core.pipeline.l1_baseline import run_l1
 from core.pipeline.types import Context
 
 
-PDF = ("/home/chenxinyu/cl/test/pdfs/archived/"
-       "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
-PNG = ("/home/chenxinyu/cl/test/pdf_processor/archived/"
-       "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
+_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
+PDF = str(_LEGACY / "pdfs" / "archived"
+          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
+PNG = str(_LEGACY / "pdf_processor" / "archived"
+          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
 
 
 @pytest.fixture
