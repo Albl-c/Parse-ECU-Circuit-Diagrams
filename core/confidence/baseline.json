@@ -1,0 +1,84 @@
+{
+  "schema_version": "1",
+  "baseline_run_id": "20260622_080453_reliab32",
+  "n_pdfs": 11,
+  "pdf_stems": [
+    "10_(2024-020) MD90 P-Fit Wiring_Value 2_A4",
+    "11_RNA Wave IV KMO94_A4",
+    "1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3",
+    "2_04-90_slot_in_wiring_MD_AV1_FD_SE_A3",
+    "3_05-90_slot_in_wiring_MD_AV1_CD_BO_A3",
+    "4_RNA Wave IV KMB83_A0",
+    "5_RNA Wave IV KMW94_A2",
+    "6_RNA Wave IV KMW94 PDF A2(archived)",
+    "7_MD70 P_Fit AdV_Concept",
+    "8_(2024-020) MD90 P-Fit Wiring_Value 2_A3",
+    "9_MD70 P_Fit AdV_Concept"
+  ],
+  "generated_at": "2026-06-24T06:05:56+00:00",
+  "ecu_confidence": [
+    {
+      "ecu": "DCU",
+      "match": 168,
+      "diff": 16,
+      "missed": 2,
+      "precision": 0.913,
+      "strict": 0.903,
+      "n_samples": 186
+    },
+    {
+      "ecu": "HEU",
+      "match": 42,
+      "diff": 1,
+      "missed": 5,
+      "precision": 0.977,
+      "strict": 0.875,
+      "n_samples": 48
+    },
+    {
+      "ecu": "HEU/FC",
+      "match": 97,
+      "diff": 5,
+      "missed": 0,
+      "precision": 0.951,
+      "strict": 0.951,
+      "n_samples": 102
+    },
+    {
+      "ecu": "HEU/RC",
+      "match": 48,
+      "diff": 12,
+      "missed": 0,
+      "precision": 0.8,
+      "strict": 0.8,
+      "n_samples": 60
+    },
+    {
+      "ecu": "IWS",
+      "match": 20,
+      "diff": 19,
+      "missed": 4,
+      "precision": 0.513,
+      "strict": 0.465,
+      "n_samples": 43
+    },
+    {
+      "ecu": "PuMu",
+      "match": 98,
+      "diff": 0,
+      "missed": 12,
+      "precision": 1.0,
+      "strict": 0.891,
+      "n_samples": 110
+    },
+    {
+      "ecu": "UP",
+      "match": 10,
+      "diff": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "strict": 1.0,
+      "n_samples": 10
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "image": "",
+  "sheet": "Sheet5",
+  "rows": [
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "",
+      "Device_Type": "condenser fan (CF140)",
+      "Connector": "X106_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "",
+      "Device_Type": "condenser fan (CF140)",
+      "Connector": "X106_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "compressor",
+      "Device_Type": "compressor",
+      "Connector": "X104_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "compressor",
+      "Device_Type": "compressor",
+      "Connector": "X104_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "compressor",
+      "Device_Type": "compressor",
+      "Connector": "X104_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "PuMu",
+      "Interface": "compressor",
+      "Device_Type": "compressor",
+      "Connector": "X104_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Sensor",
+      "Connector": "X205_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Sensor",
+      "Connector": "X205_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "RC Sensor",
+      "Connector": "X207_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "RC Sensor",
+      "Connector": "X207_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "Single Flap",
+      "Connector": "X208_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "Single Flap",
+      "Connector": "X208_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC defrost heater(200W)",
+      "Connector": "X209_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC defrost heater(200W)",
+      "Connector": "X209_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FCE Sensor",
+      "Connector": "X212_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FCE Sensor",
+      "Connector": "X212_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Evap. Fan (RF125)",
+      "Connector": "X213_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Evap. Fan (RF125)",
+      "Connector": "X213_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Evap. Fan (RF125)",
+      "Connector": "X213_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "HEU CM",
+      "Interface": "",
+      "Device_Type": "FC Evap. Fan (RF125)",
+      "Connector": "X213_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "WD paddle switch",
+      "Connector": "X403_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "WD paddle switch",
+      "Connector": "X403_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Tray position switch+ Ice level switch",
+      "Connector": "X403_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Tray position switch+ Ice level switch",
+      "Connector": "X403_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Tray Sensor",
+      "Connector": "X403_5",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Tray Sensor",
+      "Connector": "X403_6",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Twist Motor",
+      "Connector": "X403_7",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Twist Motor",
+      "Connector": "X403_8",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Nozzle Heater (2W)",
+      "Connector": "X404_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Nozzle Heater (2W)",
+      "Connector": "X404_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Anti Condensation heater for Ext WD (1.2W)",
+      "Connector": "X411_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "IWS CM",
+      "Interface": "",
+      "Device_Type": "Anti Condensation heater for Ext WD (1.2W)",
+      "Connector": "X411_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Single Flap heater (12V, 1W)",
+      "Connector": "X305_1",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Single Flap heater (12V, 1W)",
+      "Connector": "X305_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Flip Mullion Heater (12V , 6W)",
+      "Connector": "X305_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Flip Mullion Heater (12V , 6W)",
+      "Connector": "X305_4",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Top light (2* TL4 in series )",
+      "Connector": "X304_7",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "Top light (2* TL4 in series )",
+      "Connector": "X304_8",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "FC door reed switch",
+      "Connector": "X309_2",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "FC door reed switch",
+      "Connector": "X309_3",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "RC door reed switch L",
+      "Connector": "X309_6",
+      "Index": ""
+    },
+    {
+      "ECU_Type": "DCU",
+      "Interface": "",
+      "Device_Type": "RC door reed switch R",
+      "Connector": "X309_7",
+      "Index": ""
+    }
+  ]
+}
