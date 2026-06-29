@@ -3,9 +3,9 @@
 Uses Qwen's native /compatible-mode/v1/chat/completions endpoint,
 bypassing litellm proxy to avoid Anthropic format incompatibility issues.
 
-Environment variables (from test/config/.env):
+Environment variables (loaded from config/qwen.env if present):
     QWEN_API_KEY: Qwen API key
-    QWEN_API_BASE: Qwen API base URL (e.g., https://llm-api001.bshg.com.cn/llm-gde-aiteam)
+    QWEN_API_BASE: Qwen API base URL (set per your deployment)
     QWEN_MODEL: Model name (default: qwen3.6-plus)
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ if _ENV_FILE.exists():
 
 # Qwen 配置从环境变量读取（与 test/l2_tester/api_client.py 共用）
 QWEN_API_KEY = os.environ.get("QWEN_API_KEY", "")
-QWEN_API_BASE = os.environ.get("QWEN_API_BASE", "https://llm-api001.bshg.com.cn/llm-gde-aiteam")
+QWEN_API_BASE = os.environ.get("QWEN_API_BASE", "")
 QWEN_MODEL = os.environ.get("QWEN_MODEL", "qwen3.6-plus")
 
 # Qwen OpenAI 兼容端点：支持完整 URL 或自动拼接

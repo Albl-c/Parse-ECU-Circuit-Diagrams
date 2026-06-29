@@ -1,4 +1,5 @@
 """L1 baseline — orchestrates vector_trace + crop + opus into an L1Result."""
+import os
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,11 +12,14 @@ from core.pipeline.l1_baseline import run_l1
 from core.pipeline.types import Context
 
 
-_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
-PDF = str(_LEGACY / "pdfs" / "archived"
-          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
-PNG = str(_LEGACY / "pdf_processor" / "archived"
-          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
+PDF = os.environ.get("WIRING_TEST_PDF", "")
+PNG = os.environ.get("WIRING_TEST_PNG", "")
+
+pytestmark = pytest.mark.skipif(
+    not (PDF and Path(PDF).is_file() and PNG and Path(PNG).is_file()),
+    reason="set WIRING_TEST_PDF / WIRING_TEST_PNG to a DCU wiring fixture "
+           "to enable L1 baseline real-PDF tests",
+)
 
 
 @pytest.fixture

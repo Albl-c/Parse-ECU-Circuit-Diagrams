@@ -1,22 +1,25 @@
 """DCU 接线提取——单 PDF / 批量 PDF 运行入口.
 
 ================================================================================
-快速命令（在仓库根 /home/chenxinyu/cl 下执行）
+快速命令（在仓库根下执行）
 ================================================================================
 
 【前置】
     export ANTHROPIC_AUTH_TOKEN=<litellm key>
     export ANTHROPIC_BASE_URL=<litellm base url>
     # 可选：polarion index 回填用
-    export POLARION_USERNAME=cxh2nj2
+    export POLARION_USERNAME=<polarion username>
     export POLARION_TOKEN=<polarion PAT>
+    # 可选：覆盖默认 Polarion 代理与项目 ID
+    export POLARION_PROXY_URL=<polarion proxy base url>
+    export POLARION_PROJECT_ID=<polarion project id>
 
 【1. 单张 PDF】
     python -m core.run single <pdf 路径> [--out 输出目录]
     # 例：
     python -m core.run single \\
-        core/pdf/gt/1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3.pdf \\
-        --out core/out/my_run
+        data/inputs/pdf/gt/<your-pdf>.pdf \\
+        --out data/outputs/out/my_run
 
 【2. 全部 PDF（默认拿 pdf/gt/）】
     python -m core.run all [--pdf-dir 目录] [--out 目录] \\

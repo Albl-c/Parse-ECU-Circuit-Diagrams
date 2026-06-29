@@ -1,4 +1,5 @@
 """L0 discovery — DCU bbox, interface labels, non-DBus filter."""
+import os
 from pathlib import Path
 
 import fitz
@@ -17,15 +18,16 @@ from core.pipeline.l0_discovery import (
 )
 
 
-_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
-PDF_FIXTURE = (
-    _LEGACY / "pdfs" / "archived"
-    / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf"
-)
+_PDF_ENV = os.environ.get("WIRING_TEST_PDF", "")
+PDF_FIXTURE = Path(_PDF_ENV) if _PDF_ENV else None
 
 
 @pytest.fixture(scope="module")
 def page():
+    if PDF_FIXTURE is None or not PDF_FIXTURE.is_file():
+        pytest.skip(
+            "set WIRING_TEST_PDF=/path/to/dcu_wiring.pdf to enable real-PDF L0 tests"
+        )
     doc = fitz.open(str(PDF_FIXTURE))
     return doc[0]
 

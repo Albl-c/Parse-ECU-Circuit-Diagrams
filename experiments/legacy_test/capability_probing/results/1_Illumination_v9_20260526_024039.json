@@ -1,8 +1,0 @@
-{
-  "run_id": "20260526_024039",
-  "prompt_version": "v9",
-  "image": "/home/chenxinyu/cl/test/pdf_processor/cropped_image/1_Illumination.png",
-  "response_text": "```json\n{\n  \"interfaces\": [\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Illumination\",\n      \"device_type\": \"RC top light primary light (TL17, 700mA, 6W)\",\n      \"connector\": \"X304_5_6\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Illumination\",\n      \"device_type\": \"RC top light secondary light (350mA, 2W)\",\n      \"connector\": \"X304_3_4\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Heater\",\n      \"device_type\": \"Double Flap Heater (12V, 2W)\",\n      \"connector\": \"X305_1_2\",\n      \"index\": \"\"\n    },\n    {\n      \"ecu_type\": \"DCU\",\n      \"interface\": \"Illumination\",\n      \"device_type\": \"Hygiene icon light (350mA, 1W)\",\n      \"connector\": \"X304_7_8\",\n      \"index\": \"\"\n    }\n  ],\n  \"notes\": \"\"\n}\n```",
-  "api_success": true,
-  "api_error": null
-}

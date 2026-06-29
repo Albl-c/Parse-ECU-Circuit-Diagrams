@@ -11,7 +11,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class EcuConfidence:
-    ecu: str            # "DCU" / "HEU/FC" / "HEU/RC" / "PuMu" / "MD90" / "IWS"
+    ecu: str            # 例："DCU" / "HEU/FC" / "HEU/RC" / "PuMu" / "IWS"
     match: int          # bucket=match 累计
     diff: int           # bucket=diff_value 累计
     missed: int         # bucket=test_missed 累计

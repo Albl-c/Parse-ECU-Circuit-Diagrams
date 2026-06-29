@@ -18,8 +18,8 @@ def test_norm_strips_whitespace_and_commas(raw, expected):
 
 
 @pytest.mark.parametrize("stem, expected", [
-    ("1_MD70 P_Fit AdV_Concept", "1"),
-    ("13_(2024-020) MD90 P-Fit ...", "13"),
+    ("1_some_wiring_diagram_a", "1"),
+    ("13_some_wiring_diagram_b", "13"),
     ("Sheet1", "1"),
     ("Sheet13", "13"),
     ("1", "1"),

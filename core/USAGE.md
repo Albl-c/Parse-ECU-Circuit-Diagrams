@@ -1,6 +1,6 @@
 # DCU 接线提取 —— 上传 PDF 与 Polarion Index 使用说明
 
-入口脚本：`dcu_wiring_extract/run.py`（仓库根 `/home/chenxinyu/cl` 下执行）。
+入口脚本：`core/run.py`（在仓库根下执行）。
 
 ---
 
@@ -12,8 +12,11 @@ export ANTHROPIC_AUTH_TOKEN=<litellm key>
 export ANTHROPIC_BASE_URL=<litellm base url>
 
 # Polarion index 回填（refresh-index 必需；首次 lookup 自动联网时也需要）
-export POLARION_USERNAME=cxh2nj2
+export POLARION_USERNAME=<polarion username>
 export POLARION_TOKEN=<polarion PAT>
+# 可选：覆盖默认 Polarion 代理与项目 ID
+export POLARION_PROXY_URL=<polarion proxy base url>
+export POLARION_PROJECT_ID=<polarion project id>
 ```
 
 ---
@@ -65,7 +68,7 @@ n_rows = refresh_polarion_index()      # 强制重抓，返回解析后的条目
 ```
 
 ### 刷新流程（一句话版）
-代理 `http://10.183.155.10:8000` → login → list documents → download zip → 解 md → 解析成 `(ecu, connector, pin) → [(iface, index, device_class), ...]` → 覆写 `parsed_index.json`。
+代理（`POLARION_PROXY_URL`）→ login → list documents → download zip → 解 md → 解析成 `(ecu, connector, pin) → [(iface, index, device_class), ...]` → 覆写 `parsed_index.json`。
 
 ### Cache 落盘位置
 ```
@@ -111,8 +114,8 @@ dcu_wiring_extract/
 python -m dcu_wiring_extract.run single <pdf 路径>
 
 # 示例
-python -m dcu_wiring_extract.run single \
-    dcu_wiring_extract/pdf/gt/1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3.pdf
+python -m core.run single \
+    data/inputs/pdf/gt/<your-pdf>.pdf
 
 # 可选参数
 #   --out <dir>      覆盖默认输出目录（不再自动建 slug，直接写到这里）
@@ -137,11 +140,11 @@ out_json = extract_pdf(
 ### 输出示例
 ```
 [upload] slug=12_20260623_141532
-[upload] pdf  → /home/chenxinyu/cl/dcu_wiring_extract/pdf/uploads/12_20260623_141532/Foo.pdf
-[upload] out  → /home/chenxinyu/cl/dcu_wiring_extract/out/uploads/12_20260623_141532
+[upload] pdf  → <repo-root>/data/inputs/pdf/uploads/12_20260623_141532/Foo.pdf
+[upload] out  → <repo-root>/data/outputs/out/uploads/12_20260623_141532
 [render] PNG 不存在，渲染 Foo.png (zoom=3.0)
 [done] Foo.pdf  pins=42  87.3s
-[json] /home/chenxinyu/cl/dcu_wiring_extract/out/uploads/12_20260623_141532/Foo.json
+[json] <repo-root>/data/outputs/out/uploads/12_20260623_141532/Foo.json
 ```
 
 ---

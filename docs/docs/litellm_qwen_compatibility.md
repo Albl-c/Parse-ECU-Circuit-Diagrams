@@ -5,7 +5,7 @@
 Claude Code CLI（以及其他使用 `anthropic` Python SDK 的应用）通过环境变量配置 litellm 代理：
 
 ```
-ANTHROPIC_BASE_URL=http://10.183.155.11:4001
+ANTHROPIC_BASE_URL=<your-litellm-host>
 ANTHROPIC_MODEL=qwen3.6-plus
 ANTHROPIC_AUTH_TOKEN=<YOUR_TOKEN_HERE>
 ```
@@ -144,7 +144,7 @@ model_list:
 ```bash
 # 方案 C1：修改环境变量，让 Claude Code 使用 OpenAI 格式
 # 这需要将 litellm 切换到 OpenAI 兼容模式
-export OPENAI_BASE_URL=http://10.183.155.11:4001/v1
+export OPENAI_BASE_URL=<your-litellm-host>/v1
 export OPENAI_API_KEY=<YOUR_TOKEN_HERE>
 ```
 
@@ -179,7 +179,6 @@ def forward():
 
 ## 参考
 
-- litellm proxy 地址：`http://10.183.155.11:4001`
-- litellm 进程：`/app/.venv/bin/python3 /app/.venv/bin/litellm --config=/app/config.yaml --port=4001`
+- litellm proxy 地址：由部署方提供，按 `ANTHROPIC_BASE_URL` 环境变量传入
 - Anthropic SDK 版本：`0.111.0`
 - Qwen 模型 ID：`qwen3.6-plus`（在 litellm 中 `owned_by: "openai"`）

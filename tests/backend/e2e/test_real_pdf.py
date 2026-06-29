@@ -1,26 +1,24 @@
-"""E2E：需要真凭证，CI 不跑。手动：
-  cd /home/chenxinyu/cl
+"""E2E：需要真凭证 + 自带 PDF，CI 不跑。手动：
+  cd <repo-root>
   export DCU_RUN_E2E=1
+  export DCU_E2E_PDF=/abs/path/to/your.pdf
   export ANTHROPIC_AUTH_TOKEN=...
   export ANTHROPIC_BASE_URL=...
-  # 假设 Redis 已起在 localhost:6379
-  python -m pytest backend/tests/e2e/ -v -s
+  # 假设 Redis 已起在 localhost:6379 (否则 export DCU_REDIS_URL=...)
+  python -m pytest tests/backend/e2e/ -v -s
 
-需显式置 DCU_RUN_E2E=1 才跑：dev shell 常驻 ANTHROPIC_AUTH_TOKEN + 本地
-Redis，单凭这两项就跑会在默认套件里触发 900s 真实抽取并失败。
+需同时满足 DCU_RUN_E2E=1 / 真 ANTHROPIC 凭证 / DCU_E2E_PDF 指向可读 PDF
+/ 本地 Redis 可达。任一缺失自动 skip，避免误触发 900s 真实抽取。
 """
 import os
 import time
-from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
 
-GT_PDF = str(
-    Path(__file__).resolve().parents[3]
-    / "data" / "inputs" / "pdf" / "gt"
-    / "1_03-90_slot_in_wiring_MD_AV1_FD_BO_A3.pdf"
-)
+def _e2e_pdf_ready() -> bool:
+    p = os.environ.get("DCU_E2E_PDF", "")
+    return bool(p) and os.path.isfile(p)
 
 
 def _redis_alive() -> bool:
@@ -36,15 +34,17 @@ def _redis_alive() -> bool:
 @pytest.mark.skipif(
     not os.environ.get("DCU_RUN_E2E")
     or not os.environ.get("ANTHROPIC_AUTH_TOKEN")
+    or not _e2e_pdf_ready()
     or not _redis_alive(),
-    reason="需 DCU_RUN_E2E=1 + 真 ANTHROPIC 凭证 + 本地 Redis"
-           "（localhost:6379 或 DCU_REDIS_URL）",
+    reason="需 DCU_RUN_E2E=1 + 真 ANTHROPIC 凭证 + DCU_E2E_PDF 指向可读 PDF"
+           " + 本地 Redis（localhost:6379 或 DCU_REDIS_URL）",
 )
 def test_real_pdf_end_to_end():
     from backend.main import create_app
+    pdf_path = os.environ["DCU_E2E_PDF"]
     app = create_app()
     with TestClient(app) as c:
-        with open(GT_PDF, "rb") as f:
+        with open(pdf_path, "rb") as f:
             r = c.post("/extract", files={"file": ("gt.pdf", f,
                                                     "application/pdf")})
         assert r.status_code == 202

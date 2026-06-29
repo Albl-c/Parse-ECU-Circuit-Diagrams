@@ -1,0 +1,64 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# ---- virtualenv ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Env / secrets ----
+# 所有 .env 一律忽略，仅放行模板文件
+.env
+*.env
+!*.env.example
+!config/deploy/env.example
+
+# ---- Redis ----
+dump.rdb
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- 运行时数据（保留骨架 .gitkeep） ----
+data/inputs/pdf/gt/*
+!data/inputs/pdf/gt/.gitkeep
+data/inputs/pdf/png/*
+!data/inputs/pdf/png/.gitkeep
+data/inputs/pdf/uploads/*
+!data/inputs/pdf/uploads/.gitkeep
+data/outputs/out/*
+!data/outputs/out/uploads/
+!data/outputs/out/uploads/.gitkeep
+data/inputs/pdf/json/
+data/inputs/vsd/
+data/inputs/vsdx/
+
+# ---- 本地保留、不公开的开发文档 / 内部交付材料 ----
+docs/docs/superpowers/
+docs/docs/dcu_extract_api_delivery.md
+docs/docs/dcu_extract_api_handoff.md
+
+# ---- 本地保留、不公开的精度基线 ----
+core/confidence/baseline.json

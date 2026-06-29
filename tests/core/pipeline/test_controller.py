@@ -1,5 +1,6 @@
 """controller — end-to-end with mocked Opus, verifies all L4 outputs land."""
 import json
+import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -8,11 +9,16 @@ import pytest
 from core.pipeline.controller import run_pipeline
 
 
-_LEGACY = Path(__file__).resolve().parents[3] / "experiments" / "legacy_test"
-PDF = str(_LEGACY / "pdfs" / "archived"
-          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.pdf")
-PNG = str(_LEGACY / "pdf_processor" / "archived"
-          / "1_(2024-020) MD90 P-Fit Wiring_Value 1_4D_A11.png")
+_PDF_ENV = os.environ.get("WIRING_TEST_PDF", "")
+_PNG_ENV = os.environ.get("WIRING_TEST_PNG", "")
+PDF = _PDF_ENV
+PNG = _PNG_ENV
+
+pytestmark = pytest.mark.skipif(
+    not (PDF and Path(PDF).is_file() and PNG and Path(PNG).is_file()),
+    reason="set WIRING_TEST_PDF / WIRING_TEST_PNG to a DCU wiring fixture "
+           "to enable controller end-to-end smoke test",
+)
 
 
 def _mock_resp(text):

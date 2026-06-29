@@ -1,4 +1,5 @@
-"""Multi-ECU L0: locate_ecu_frame + _extract_ecu_display_text on MD70 PuMu."""
+"""Multi-ECU L0: locate_ecu_frame + _extract_ecu_display_text on a PuMu fixture."""
+import os
 from pathlib import Path
 
 import fitz
@@ -14,16 +15,18 @@ from core.pipeline.l0_discovery import (
 )
 
 
-MD70_PDF = str(
-    Path(__file__).resolve().parents[3]
-    / "data" / "inputs" / "pdfs" / "MD70 P-fit"
-    / "1_MD70 P_Fit AdV_Concept.pdf"
+MULTI_ECU_PDF = os.environ.get("WIRING_MULTI_ECU_PDF", "")
+
+pytestmark = pytest.mark.skipif(
+    not (MULTI_ECU_PDF and Path(MULTI_ECU_PDF).is_file()),
+    reason="set WIRING_MULTI_ECU_PDF=/path/to/multi_ecu_wiring.pdf "
+           "(must contain DCU + PuMu frames) to enable multi-ECU L0 tests",
 )
 
 
 @pytest.fixture(scope="module")
 def md70_page():
-    doc = fitz.open(MD70_PDF)
+    doc = fitz.open(MULTI_ECU_PDF)
     return doc[0]
 
 
@@ -40,7 +43,7 @@ def test_locate_dcu_shim_equivalent_to_locate_ecu_frame(md70_page):
 
 def test_locate_ecu_frame_pumu_returns_subpage_rect(md70_page):
     rect = locate_ecu_frame(md70_page, "PuMu")
-    assert rect is not None, "PuMu frame not located in MD70 PDF 1"
+    assert rect is not None, "PuMu frame not located in fixture"
     area = (rect.x1 - rect.x0) * (rect.y1 - rect.y0)
     page_area = md70_page.rect.width * md70_page.rect.height
     assert area < 0.5 * page_area, f"PuMu rect too large: {area} vs page {page_area}"
@@ -56,13 +59,13 @@ def test_extract_ecu_display_text_pumu_has_bracket(md70_page):
 def test_extract_ecu_display_text_dcu_no_bracket(md70_page):
     rect = locate_ecu_frame(md70_page, "DCU")
     if rect is None:
-        pytest.skip("DCU not present in this MD70 fixture")
+        pytest.skip("DCU not present in this multi-ECU fixture")
     txt = _extract_ecu_display_text(md70_page, "DCU", rect)
     assert txt == "DCU", f"DCU should not pick up a spurious bracket: {txt!r}"
 
 
 def test_discover_stamps_ecu_display_on_tasks(md70_page):
-    tasks = discover(md70_page, pdf_stem="1_MD70")
+    tasks = discover(md70_page, pdf_stem="1_multi_ecu")
     assert tasks, "no tasks discovered"
     displays = {t.ecu_display for t in tasks}
     assert any(d.startswith("PuMu") for d in displays), \

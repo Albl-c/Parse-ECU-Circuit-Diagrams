@@ -1,6 +1,6 @@
 # DCU 接口接线提取：PDF 矢量层方案
 
-> 案例：从 `2_(2024-020) MD90 P-Fit Wiring_Value 1_A1(archive).pdf` 提取 DCU 左侧 X304 Illumination 接口 8 个 pin 的接线情况。
+> 案例：从一张接线图 PDF 提取 DCU 左侧 X304 Illumination 接口 8 个 pin 的接线情况。
 
 ## 处理流程
 

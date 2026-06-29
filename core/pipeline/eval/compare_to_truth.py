@@ -66,8 +66,8 @@ def _to_index(stem: str) -> str:
     """Extract the first digit run from any stem.
 
     Examples:
-        '1_MD70 P_Fit AdV_Concept' -> '1'
-        '13_(2024-020) MD90 P-Fit ...' -> '13'
+        '1_some_wiring_diagram_a' -> '1'
+        '13_some_wiring_diagram_b' -> '13'
         'Sheet1' -> '1'
         '1' -> '1'
         'foobar' -> 'foobar'  (no digits -> pass-through)

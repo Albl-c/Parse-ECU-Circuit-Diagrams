@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DCU Wiring Extract</title>
+<title>接线图智能解析</title>
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,7 +21,7 @@
   --radius: 8px;
   --shadow: 0 1px 3px rgba(0,0,0,.06);
 }
-html { font-size: 15px; }
+html { font-size: 15px; overflow-y: scroll; scrollbar-gutter: stable; }
 body {
   font-family: -apple-system, "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   color: var(--text);
@@ -60,7 +60,7 @@ a:hover { text-decoration: underline; }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
 
 /* ===== Panels ===== */
-.panel { display: none; }
+.panel { display: none; min-height: 70vh; }
 .panel.active { display: block; }
 
 /* ===== Upload ===== */
@@ -235,7 +235,7 @@ tr:hover td { background: var(--bg-subtle); }
 <body>
 
 <div class="header">
-  <h1>DCU Wiring Extract</h1>
+  <h1>接线图智能解析</h1>
   <div id="healthStatus" style="font-size:.85rem; color: var(--text-secondary);">
     连接中…
   </div>
@@ -288,7 +288,7 @@ tr:hover td { background: var(--bg-subtle); }
       </div>
     </div>
     <select id="jobRequestSelect" style="min-width: 200px;">
-      <option value="">请求</option>
+      <option value="">全部请求</option>
     </select>
     <select id="jobStatusFilter">
       <option value="all">状态</option>
@@ -337,7 +337,9 @@ async function api(path, opts = {}) {
   const res = await fetch(path, opts);
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body?.error?.message || `HTTP ${res.status}`);
+    const err = new Error(body?.error?.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }
@@ -527,13 +529,30 @@ async function refreshJobs() {
   isRefreshingJobs = true;
   try {
     const tracked = JSON.parse(localStorage.getItem('dcu_jobs') || '{}');
+    // 兜底：用 BATCH_KEY 回填，防止 dcu_jobs 被误清后无法恢复
+    const batches = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}');
+    for (const b of Object.values(batches)) {
+      for (const jid of (b.job_ids || [])) tracked[jid] = true;
+    }
     const ids = Object.keys(tracked);
-    // 并发拉取；404/过期的 job 标记为 null 并从跟踪表剔除（避免 N 只增不减）
+    // 并发拉取；只把"真 404"当作死 id 剔除；网络/5xx/超时一律保留下次重试，避免误杀
+    const deadIds = new Set();
     const results = await Promise.all(ids.map(id =>
-      api(`/jobs/${id}`).catch(() => { delete tracked[id]; return null; })
+      api(`/jobs/${id}`).catch(err => {
+        if (err && err.status === 404) { delete tracked[id]; deadIds.add(id); }
+        return null;
+      })
     ));
     const jobs = results.filter(Boolean);
-    localStorage.setItem('dcu_jobs', JSON.stringify(tracked));  // 写回剔除死 id 后的跟踪表
+    localStorage.setItem('dcu_jobs', JSON.stringify(tracked));  // 写回剔除真死 id 后的跟踪表
+    // 清理"请求"批次：一个批次的所有 job 都明确 404 才删（避免网络抖动误清）
+    let batchesDirty = false;
+    for (const [batchId, info] of Object.entries(batches)) {
+      const jids = info.job_ids || [];
+      if (jids.length === 0) continue;
+      if (jids.every(j => deadIds.has(j))) { delete batches[batchId]; batchesDirty = true; }
+    }
+    if (batchesDirty) localStorage.setItem(BATCH_KEY, JSON.stringify(batches));
     jobs.sort((a, b) => (b.submitted_at || '').localeCompare(a.submitted_at || ''));
     allJobs = jobs;
     updateDatePickerCache();  // 更新日期选择器缓存数据
@@ -770,40 +789,37 @@ function updateRequestSelect() {
   const day = datePickerState.selectedDay;
   const requestSelect = $('#jobRequestSelect');
   const prev = requestSelect.value;  // 保留当前选择，避免每 3 秒刷新把用户选的请求清掉
-  requestSelect.innerHTML = '<option value="">请求</option>';
+  requestSelect.innerHTML = '<option value="">全部请求</option>';
 
-  // 一次提交 = 一个批次
+  // 一次提交 = 一个批次（refreshJobs 已清掉死批次）
   const batches = JSON.parse(localStorage.getItem(BATCH_KEY) || '{}');
-  const batchList = [];
 
-  for (const [batchId, batchInfo] of Object.entries(batches)) {
-    const timeStr = batchInfo.time || '';
-    if (!timeStr) continue;
-    const dateParts = timeStr.split(' ')[0].split('-'); // [YYYY, MM, DD]
+  // 全局按时间升序 → 稳定编号（编号 1 = 保留下来时间最早的请求），不受日期筛选影响
+  const allBatches = Object.entries(batches)
+    .filter(([, info]) => info && info.time)
+    .map(([batchId, info]) => ({ batchId, info, time: info.time }))
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const numberOf = new Map();
+  allBatches.forEach((b, idx) => numberOf.set(b.batchId, idx + 1));
 
-    // 日期筛选
+  // 标签：编号 文件名（多文件 → 首个 等N个，N=本次提交文件总数）
+  for (const b of allBatches) {
+    const dateParts = b.time.split(' ')[0].split('-'); // [YYYY, MM, DD]
     if (year && parseInt(dateParts[0]) !== year) continue;
     if (month && parseInt(dateParts[1]) !== month) continue;
     if (day && parseInt(dateParts[2]) !== day) continue;
 
-    batchList.push({ batchId, time: timeStr, info: batchInfo });
-  }
-
-  // 按时间升序，编号 1 = 最早
-  batchList.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-
-  // 标签：编号 文件名（多文件 → 首个 等N个，N=本次提交文件总数）
-  batchList.forEach((b, idx) => {
     const names = b.info.filenames || [];
     const jobIds = b.info.job_ids || [];
     const count = b.info.count || names.length || jobIds.length;
     const first = names[0] || (jobIds[0] ? jobIds[0].slice(0, 8) : '');
-    const label = count > 1 ? `${idx + 1} ${first} 等${count}个` : `${idx + 1} ${first}`;
+    const num = numberOf.get(b.batchId);
+    const label = count > 1 ? `${num} ${first} 等${count}个` : `${num} ${first}`;
     const opt = document.createElement('option');  // 用 textContent，避免文件名含特殊字符破坏 HTML
     opt.value = b.batchId;
     opt.textContent = label;
     requestSelect.appendChild(opt);
-  });
+  }
 
   // 恢复之前的选择（若该批次仍存在）
   if (prev && batches[prev]) requestSelect.value = prev;
@@ -851,19 +867,33 @@ function renderJobs() {
 
   const html = `<table>
     <thead><tr>
-      <th>文件名</th><th>状态</th><th>进度</th><th>提交时间</th><th>操作</th>
+      <th>文件名</th><th>状态</th><th style="text-align:center;">进度</th><th>提交时间</th><th>操作</th>
     </tr></thead>
     <tbody>${filtered.map(j => {
     const pct = j.progress ? Math.round((j.progress.pins_done / Math.max(j.progress.pins_total, 1)) * 100) : 0;
     const badgeClass = `badge-${j.status}`;
-    const stage = j.stage ? `<span style="font-size:.78rem;color:var(--text-secondary);margin-left:6px;">${j.stage}</span>` : '';
+    const STAGE_LABELS = {
+      'L0_probe':   'L0 · 读取矢量接线',
+      'L1_bfs':     'L1 · AI 推理 pin 接线',
+      'L4_persist': 'L4 · 写入结果',
+    };
+    let progressText;
+    if (j.status === 'queued') progressText = '排队中';
+    else if (j.status === 'done') progressText = '完成';
+    else if (j.status === 'failed') progressText = '失败';
+    else if (j.status === 'running') {
+      const label = STAGE_LABELS[j.stage] || '准备中';
+      const total = j.progress?.pins_total || 0;
+      const done = j.progress?.pins_done || 0;
+      progressText = (j.stage === 'L1_bfs' && total > 0) ? `${label} (${done}/${total})` : label;
+    } else progressText = j.status;
     const actions = [];
     if (j.status === 'done') actions.push(`<a href="#" data-view="${j.job_id}">查看</a>`);
     if (j.status === 'failed') actions.push(`<span style="color:var(--red);font-size:.82rem;">${j.error?.code || ''}</span>`);
     return `<tr>
       <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${j.pdf_filename || j.job_id.slice(0,8)}</td>
-      <td><span class="badge ${badgeClass}">${j.status}</span>${stage}</td>
-      <td>${j.status === 'running' ? `<span class="progress-bar"><span class="progress-bar-fill" style="width:${pct}%"></span></span>${pct}% (${j.progress?.pins_done || 0}/${j.progress?.pins_total || 0})` : j.status === 'done' ? `<span style="color:var(--green)">✓</span>` : ''}</td>
+      <td><span class="badge ${badgeClass}">${j.status}</span></td>
+      <td style="text-align:center;"><span class="badge ${badgeClass}">${progressText}</span></td>
       <td style="font-size:.82rem;color:var(--text-secondary);">${j.submitted_at || ''}</td>
       <td style="white-space:nowrap;">${actions.join(' · ') || '—'}</td>
     </tr>`;
@@ -885,7 +915,9 @@ $('#refreshJobsBtn').addEventListener('click', refreshJobs);
 
 // Auto-refresh running jobs every 3s
 setInterval(() => {
-  if ($('#panelJobs').classList.contains('active')) refreshJobs();
+  if (!$('#panelJobs').classList.contains('active')) return;
+  if (resultModal.classList.contains('open')) return;
+  refreshJobs();
 }, 3000);
 
 // ========================= Result Modal =========================
@@ -902,12 +934,14 @@ document.addEventListener('keydown', e => {
 });
 
 async function openResultModal(jobId) {
-  resultModal.classList.add('open');
   $('#resultModalTitle').textContent = '提取结果';
   $('#resultModalBody').innerHTML = '<div class="empty-state">加载中…</div>';
+  resultModal.classList.add('open');
   try {
-    const result = await api(`/jobs/${jobId}/result`);
-    const job = await api(`/jobs/${jobId}`);
+    const [result, job] = await Promise.all([
+      api(`/jobs/${jobId}/result`),
+      api(`/jobs/${jobId}`),
+    ]);
     $('#resultModalTitle').textContent = job.pdf_filename || jobId;
 
     const ifaces = result.interfaces || [];
@@ -927,7 +961,7 @@ async function openResultModal(jobId) {
           <td>${esc(it.interface)}</td>
           <td>${esc(it.device_type)}</td>
           <td><code style="font-size:.78rem;">${esc(it.connector)}</code></td>
-          <td>${esc(it.index)}</td>
+          <td>${(it.index === null || it.index === undefined || it.index === '') ? '<span style="color:var(--muted);font-size:.82rem;">未查询到对应的 index</span>' : esc(it.index)}</td>
         </tr>`;
       }
     }
