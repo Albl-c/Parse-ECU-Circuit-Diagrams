@@ -1,7 +1,7 @@
 # DCU 接线提取 API — 调用方接入说明
 
 > 面向：调用本 API 的业务侧/前端/集成方。
-> 不涉及：服务部署、运维、监控（见 [`dcu_extract_api_delivery.md`](dcu_extract_api_delivery.md)）。
+> 不涉及：服务部署、运维、监控（见 [`config/deploy/README.md`](../../config/deploy/README.md)）。
 > 版本：v0.1（tag `v0.1-api-batch`，2026-06-24）。
 
 ---
@@ -290,7 +290,7 @@ GET /confidence
 
 **刷新频率**
 
-基线随后端 commit 刷新，不实时更新。如需最新一轮 run 的置信度，通知后端跑 `python -m dcu_wiring_extract.confidence.aggregate`。
+基线随后端 commit 刷新，不实时更新。如需最新一轮 run 的置信度，通知后端跑 `python -m core.confidence.aggregate`。
 
 ---
 

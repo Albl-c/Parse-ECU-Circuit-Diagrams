@@ -50,20 +50,20 @@ export POLARION_PROJECT_ID=<polarion project id>
 **TTL 局限**
 - 24h 按本地 md 文件 mtime，**不感知 polarion 服务端版本号**
 - Polarion 12h 内改了表，本地 24h 内不会重抓，业务侧拿的还是旧值
-- 解决：手动 `python -m dcu_wiring_extract.run refresh-index`
+- 解决：手动 `python -m core.run refresh-index`
 
 ### 命令
 ```bash
 # 方式一：通过 run.py 入口（推荐）
-python -m dcu_wiring_extract.run refresh-index
+python -m core.run refresh-index
 
 # 方式二：直接调 mapping 子包（等价）
-python -m dcu_wiring_extract.mapping refresh
+python -m core.mapping refresh
 ```
 
 ### Python 调用
 ```python
-from dcu_wiring_extract.run import refresh_polarion_index
+from core.run import refresh_polarion_index
 n_rows = refresh_polarion_index()      # 强制重抓，返回解析后的条目数
 ```
 
@@ -72,7 +72,7 @@ n_rows = refresh_polarion_index()      # 强制重抓，返回解析后的条目
 
 ### Cache 落盘位置
 ```
-dcu_wiring_extract/mapping/.cache/
+core/mapping/.cache/
 ├── session.json                                  # polarion 登录 token + 过期时间
 ├── polarion_devindex.zip                         # 原始 zip 备份
 ├── CPM_DeviceIndexAssignment/
@@ -91,19 +91,19 @@ dcu_wiring_extract/mapping/.cache/
 每次 `single` 上传会自动分配一个 `<idx>_<时间戳>` slug：
 
 ```
-dcu_wiring_extract/
-├── pdf/uploads/<idx>_<YYYYMMDD_HHMMSS>/
+<repo-root>/
+├── data/inputs/pdf/uploads/<idx>_<YYYYMMDD_HHMMSS>/
 │   └── <原文件名>.pdf                            # 上传时 shutil.copy2 拷进来
-└── out/uploads/<idx>_<YYYYMMDD_HHMMSS>/         # ← 与 pdf 同名 slug
+└── data/outputs/out/uploads/<idx>_<YYYYMMDD_HHMMSS>/   # ← 与 pdf 同名 slug
     ├── <pdf_stem>.json                          # 最终结果
     ├── artifacts/<pdf_stem>/                    # L1 裁图等中间产物
     ├── probe_cache/<pdf_stem>/                  # L0 probe 缓存
     └── trace/                                   # L4 trace JSON
 ```
 
-> 内部结构与 batch run（如 `out/run_20260622_080453_reliab32/`）一致。
+> 内部结构与 batch run（如 `data/outputs/out/run_<时间戳>/`）一致。
 
-**idx 分配规则**：扫 `pdf/uploads/` 和 `out/uploads/` 已存在子目录最大编号 +1，双端取 max 防撞号。
+**idx 分配规则**：扫 `data/inputs/pdf/uploads/` 和 `data/outputs/out/uploads/` 已存在子目录最大编号 +1，双端取 max 防撞号。
 
 ---
 
@@ -111,7 +111,7 @@ dcu_wiring_extract/
 
 ### 命令行
 ```bash
-python -m dcu_wiring_extract.run single <pdf 路径>
+python -m core.run single <pdf 路径>
 
 # 示例
 python -m core.run single \
@@ -119,13 +119,13 @@ python -m core.run single \
 
 # 可选参数
 #   --out <dir>      覆盖默认输出目录（不再自动建 slug，直接写到这里）
-#   --png-dir <dir>  覆盖 PNG 缓存目录（默认 pdf/png/）
+#   --png-dir <dir>  覆盖 PNG 缓存目录（默认 data/inputs/pdf/png/）
 #   --force          slug 下 JSON 已存在也强制重跑
 ```
 
 ### Python 调用
 ```python
-from dcu_wiring_extract.run import extract_pdf
+from core.run import extract_pdf
 
 out_json = extract_pdf(
     pdf_path="/path/to/Foo.pdf",   # 必填
@@ -152,14 +152,14 @@ out_json = extract_pdf(
 ## 4. 批量跑（参考）
 
 ```bash
-python -m dcu_wiring_extract.run all \
-    [--pdf-dir <目录>]      # 默认 pdf/gt/
-    [--out <目录>]          # 默认 out/run_<时间戳>/
+python -m core.run all \
+    [--pdf-dir <目录>]      # 默认 data/inputs/pdf/gt/
+    [--out <目录>]          # 默认 data/outputs/out/run_<时间戳>/
     [--concurrency N]       # 默认 3
     [--force]
 ```
 
-批量模式输出根为 `out/run_<YYYYMMDD_HHMMSS>/`，**不走** `out/uploads/` 的 slug 体系。
+批量模式输出根为 `data/outputs/out/run_<YYYYMMDD_HHMMSS>/`，**不走** `data/outputs/out/uploads/` 的 slug 体系。
 
 ---
 
@@ -201,12 +201,12 @@ if escalate:
 
 ```bash
 # 1) Polarion 表刚改完 → 重刷 index → 立刻跑一张新 PDF
-python -m dcu_wiring_extract.run refresh-index
-python -m dcu_wiring_extract.run single /path/to/new.pdf
+python -m core.run refresh-index
+python -m core.run single /path/to/new.pdf
 
 # 2) 已上传过的 slug 想重跑（覆盖结果）
-python -m dcu_wiring_extract.run single /path/to/new.pdf --force
+python -m core.run single /path/to/new.pdf --force
 
 # 3) 不想用 slug 体系，直接指定输出
-python -m dcu_wiring_extract.run single /path/to/new.pdf --out ./my_out/
+python -m core.run single /path/to/new.pdf --out ./my_out/
 ```

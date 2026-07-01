@@ -148,7 +148,7 @@ export OPENAI_BASE_URL=<your-litellm-host>/v1
 export OPENAI_API_KEY=<YOUR_TOKEN_HERE>
 ```
 
-但 **Claude Code CLI 本身只支持 Anthropic 格式**，不能直接切 OpenAI 格式。此方案仅适用于项目代码（如 dcu_wiring_extract）。
+但 **Claude Code CLI 本身只支持 Anthropic 格式**，不能直接切 OpenAI 格式。此方案仅适用于项目代码（如 wiring_extract 的 pipeline）。
 
 ### 方案 D：中间转换代理
 

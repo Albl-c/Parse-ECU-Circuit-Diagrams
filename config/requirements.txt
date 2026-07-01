@@ -7,7 +7,7 @@ pytest>=8
 fakeredis>=2.20
 httpx>=0.27
 
-# pipeline 运行时依赖（dcu_wiring_extract.pipeline.controller 需要）
+# pipeline 运行时依赖（core.pipeline.controller 需要）
 pymupdf>=1.24
 Pillow>=10
 anthropic>=0.30

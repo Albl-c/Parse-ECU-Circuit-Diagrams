@@ -14,10 +14,10 @@ sudo chown -R dcu:dcu /opt/dcu-extract-api /var/log/dcu-extract-api
 git clone <repo> /opt/dcu-extract-api
 cd /opt/dcu-extract-api
 python3.11 -m venv .venv
-.venv/bin/pip install -r dcu_extract_api/requirements.txt
-sudo cp deploy/env.example /etc/dcu-extract-api/env
+.venv/bin/pip install -r config/requirements.txt
+sudo cp config/deploy/env.example /etc/dcu-extract-api/env
 sudo vi /etc/dcu-extract-api/env  # 填真值
-sudo cp deploy/dcu-extract-api.service /etc/systemd/system/
+sudo cp config/deploy/dcu-extract-api.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now dcu-extract-api
 ```
@@ -36,7 +36,7 @@ curl http://localhost:8000/healthz
 ## 升级
 ```bash
 cd /opt/dcu-extract-api
-git pull && .venv/bin/pip install -r dcu_extract_api/requirements.txt
+git pull && .venv/bin/pip install -e .
 sudo systemctl restart dcu-extract-api
 # 启动钩子自动 reap 跑中 job，标 WORKER_DIED，总项目按 retriable=true 重传
 ```
@@ -90,14 +90,14 @@ protected-mode yes
 **方案 A：简易 nohup（重启不自动起，适合临时测试）**
 
 ```bash
-nohup /path/to/.venv/bin/uvicorn dcu_extract_api.main:create_app --factory \
+nohup /path/to/.venv/bin/uvicorn backend.main:create_app --factory \
     --host 127.0.0.1 --port 8000 --workers 1 \
     >/tmp/uvicorn.log 2>&1 &
 ```
 
 **方案 B：user-level systemd（推荐，掉电/退出自动拉起）**
 
-把 unit 文件放到 `~/.config/systemd/user/dcu-extract-api.service`，基于 `deploy/dcu-extract-api.service` 改造：
+把 unit 文件放到 `~/.config/systemd/user/dcu-extract-api.service`，基于 `config/deploy/dcu-extract-api.service` 改造：
 
 - 去掉 `User=dcu`（user-level systemd 自动以当前用户运行）
 - 把 `WorkingDirectory` 改成 `%h/cl`（`%h` = 用户 home）
@@ -109,7 +109,7 @@ nohup /path/to/.venv/bin/uvicorn dcu_extract_api.main:create_app --factory \
 
 ```bash
 mkdir -p ~/.config/dcu-extract-api
-cp deploy/env.example ~/.config/dcu-extract-api/env
+cp config/deploy/env.example ~/.config/dcu-extract-api/env
 vi ~/.config/dcu-extract-api/env  # 填真值
 systemctl --user daemon-reload
 systemctl --user enable --now dcu-extract-api
