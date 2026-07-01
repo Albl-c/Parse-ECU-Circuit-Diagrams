@@ -62,3 +62,20 @@ docs/docs/dcu_extract_api_handoff.md
 
 # ---- 本地保留、不公开的精度基线 ----
 core/confidence/baseline.json
+
+# ---- Bosch 内部线束图相关产物（绝不入库 / 不公开）----
+# 所有线束图 PDF（原始图 + 渲染稿）。data/ 下原始图已在根 .gitignore
+# 由 wiring_extract/data/** 整体忽略，此处 *.pdf 全局兜底，防止任何 PDF 误入库。
+*.pdf
+# 提取输出 / 运行产物
+data/outputs/out/**
+!data/outputs/out/uploads/
+!data/outputs/out/uploads/.gitkeep
+# probe 调试 tmp、人工比对稿、裁图
+core/tmp/
+tmp/
+**/probe_review*.md
+**/probe_crops/
+# 散落的线束图导出图
+*.png
+*.jpg
